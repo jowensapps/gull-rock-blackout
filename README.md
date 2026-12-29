@@ -19,3 +19,7 @@ To play it online, turn on GitHub Pages: **Settings > Pages > Deploy from a bran
 ## Technical notes
 
 Everything is in `index.html`: plain HTML, CSS and JavaScript, with all art drawn as inline SVG. Fonts load from Google Fonts and fall back to system fonts offline. The case in progress and your win count are saved in the browser's local storage.
+
+## Copyright
+
+© 2026 J O Apps. All rights reserved.
