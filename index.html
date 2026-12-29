@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="An original whodunit deduction game. Work out who stole the lighthouse lamp before your rival detectives do.">
+<title>Gull Rock blackout</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Sansita+Swashed:wght@700&display=swap">
+<style>
+html,body{margin:0}[hidden]{display:none!important}
+:root{color-scheme:dark;--sea:#0e4a50;--deep:#0a383e;--plum:#2c1a36;--plum2:#432a50;--line:#6b4a78;--ink:#fdf1f3;--soft:#d9c1d6;--glow:#fff0a3;--coral:#ff7a66;--paper:#fbecef;--pink:#2c1a36}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--sea);color:var(--ink);font:500 17px/1.45 "Alegreya Sans",Candara,sans-serif;overflow-x:clip}
+.in{max-width:1240px;margin:auto;padding-left:max(2.5vw,16px,env(safe-area-inset-left,0px));padding-right:max(2.5vw,16px,env(safe-area-inset-right,0px))}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding-block:12px 4px}
+h1{font:700 clamp(27px,5vw,40px)/1.05 "Sansita Swashed",Georgia,serif;margin:0 auto 0 0}
+h2{font:700 23px/1.15 "Sansita Swashed",Georgia,serif;margin:0 0 8px}
+h3{font-size:16px;margin:14px 0 6px}
+p{margin:0 0 10px}
+button{font:700 16px/1.2 "Alegreya Sans",Candara,sans-serif;color:inherit;background:var(--plum2);border:0;border-radius:10px;min-height:44px;padding:8px 16px;cursor:pointer}
+button:hover{filter:brightness(1.12)}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
+button.go{background:var(--glow);color:var(--pink)}
+button.hot{background:var(--coral);color:var(--pink)}
+button:disabled{opacity:.45;cursor:default}
+header button{background:var(--deep);padding:8px 13px}
+main{display:grid;gap:16px;padding-bottom:36px}
+@media(min-width:960px){main{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start}}
+.col{display:grid;gap:16px}
+.map{position:relative;width:100%;max-width:700px;margin:auto;aspect-ratio:800/690}
+.map>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.place{position:absolute;transform:translate(-50%,-78%);width:21%;height:21%;min-height:0;padding:0;background:none;border-radius:16px}
+.place:disabled{opacity:1}
+.place span{position:absolute;left:50%;top:81%;transform:translateX(-50%);white-space:nowrap;font-size:clamp(13px,2.3vw,16px);line-height:1;padding:4px 8px;border-radius:9px;background:var(--plum);color:var(--ink)}
+.place.on span{background:var(--glow);color:var(--pink)}
+.place.on::before{content:"";position:absolute;inset:-3%;border:3px solid var(--glow);border-radius:18px;animation:p 1.5s infinite alternate}
+@keyframes p{to{opacity:.35}}
+.pawn{position:absolute;width:26px;height:34px;transform:translate(-50%,-100%);transition:left .7s,top .7s;pointer-events:none}
+.pawn b{position:absolute;inset:0;text-align:center;font-size:13px;line-height:39px;color:var(--pink)}
+.pawn svg{width:100%;height:100%;overflow:visible}
+.box{background:var(--plum);border-radius:18px;padding:16px clamp(14px,2.4vw,22px)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.six{grid-template-columns:repeat(6,minmax(0,1fr))}
+@media(max-width:600px){h1{flex-basis:100%}.six{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.card{display:block;width:100%;padding:0;border-radius:12px;overflow:hidden;background:var(--paper);color:var(--pink);text-align:center;font-size:14px;font-weight:700;line-height:1.1}
+.card svg{display:block;width:100%;height:80px}
+.card i{font-style:normal;display:grid;place-items:center;min-height:36px;padding:3px 4px}
+.card[aria-pressed=true]{box-shadow:0 0 0 4px var(--glow)}
+.card.no i{text-decoration:line-through;opacity:.65}
+.list{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:7px}
+.list li{padding-left:22px;position:relative}
+.dot{position:absolute;left:0;top:6px;width:13px;height:13px;border-radius:50%}
+.soft{color:var(--soft)}
+.note{background:var(--paper);color:var(--pink)}
+.note table{width:100%;border-collapse:collapse;table-layout:fixed}
+.note th{font-weight:700;text-align:left;font-size:15px;line-height:1.1}
+.note thead th{text-align:center;font-size:13px;padding:4px 0}
+.note thead th:first-child,.note tbody th{width:36%;text-align:left}
+.note thead i{display:block;width:14px;height:14px;border-radius:50%;margin:0 auto 3px;border:1px solid #2c1a36}
+.note tbody tr{border-top:1px solid #dfc3cc}
+.note tbody tr:not(.cat) th{padding-left:16px}
+.note tbody .cat{border-top:0}
+.note .cat th{padding:24px 0 8px;color:#c4122f;font:700 24px/1.1 "Sansita Swashed",Georgia,serif;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
+.note tbody:first-of-type .cat th{padding-top:12px}
+h3.q{color:#ff8474;font:700 22px/1.2 "Sansita Swashed",Georgia,serif;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px;margin:22px 0 12px}
+.note td{padding:0}
+.note td button{width:100%;min-height:36px;padding:0;background:none;border-radius:6px;font-size:18px;color:#6d5570}
+.note td button:focus-visible{outline-color:#8c2f45}
+.note td button[data-v="2"]{background:#1c7168;color:#fff}
+.note td button[data-v="3"]{background:#f6cf5b;color:var(--pink)}
+.note tr.out th{color:#806b80;text-decoration:line-through}
+.note tr.hit{background:#ffc3b8}
+.note label{display:flex;align-items:center;gap:9px;min-height:44px;cursor:pointer}
+input[type=checkbox]{width:20px;height:20px;accent-color:#1c7168}
+summary{cursor:pointer;min-height:44px;font:700 21px/44px "Sansita Swashed",Georgia,serif}
+#next,#sn,#again{scroll-margin-bottom:24px}
+#log{max-height:300px;overflow:auto;font-size:16px}
+dialog{border:0;border-radius:20px;background:var(--plum);color:var(--ink);width:min(680px,calc(100% - 24px));max-height:88%;padding:22px clamp(16px,4vw,28px)}
+dialog:focus{outline:0}
+dialog::backdrop{background:#06252acc}
+dialog li{margin-bottom:6px}
+.seg button[aria-pressed=true]{background:var(--glow);color:var(--pink)}
+#beam{opacity:0;transition:opacity 1.2s}.won #beam{opacity:1}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="in"><h1>Gull Rock blackout</h1><button id="rules">How to play</button><button id="new">New game</button></header>
+<main class="in">
+<div class="col"><div class="map" id="map"></div><section class="box" id="panel" aria-live="polite"></section></div>
+<div class="col"><section class="box" id="hand"></section><section class="box note" id="notes"></section>
+<details class="box" id="logbox"><summary>Case log</summary><ul class="list" id="log"></ul></details></div>
+</main>
+<dialog id="dlg"></dialog>
+
+<script>
+{
+/*LOGIC*/
+const C=[
+['Odette Marrow','s'],['Bram Tully','s'],['Ines Falk','s'],['Percy Quill','s'],['Mina Drake','s'],['Gus Pepperell','s'],
+['Glass cutter','t'],['Skeleton key','t'],['Hand winch','t'],['Forged note','t'],['Rope ladder','t'],['Sleeping tonic','t'],
+['Lighthouse','p'],['Greenhouse','p'],['Bell tower','p'],['Kitchen','p'],['Tide lab','p'],['Salt cellar','p'],['Boathouse','p'],['Shipwreck','p']];
+const CAT={s:[0,1,2,3,4,5],t:[6,7,8,9,10,11],p:[12,13,14,15,16,17,18,19]};
+const E=[[12,13],[12,14],[12,15],[13,15],[13,16],[14,17],[15,17],[15,18],[16,18],[17,19],[18,19]];
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.floor(Math.random()*i--);[a[i],a[j]]=[a[j],a[i]]}return a};
+function dist(from,flood){const d={[from]:0},q=[from];while(q.length){const x=q.shift();E.forEach(([a,b],k)=>{if(flood.includes(k))return;const y=a===x?b:b===x?a:0;if(y&&!(y in d)){d[y]=d[x]+1;q.push(y)}})}return d}
+function tide(){for(;;){const f=shuf(E.map((_,k)=>k)).slice(0,2);if(Object.keys(dist(12,f)).length===8)return f}}
+function deal(n,level){const sol=['s','t','p'].map(k=>rnd(CAT[k])),hands=Array.from({length:n},()=>[]);
+ const first=Math.floor(Math.random()*n);shuf(C.map((_,i)=>i).filter(c=>!sol.includes(c))).forEach((c,i)=>hands[(i+first)%n].push(c));
+ return{n,level,sol,hands,pos:shuf(CAT.p).slice(0,n),turn:0,round:1,flood:tide(),ev:[],phase:'move',pick:[null,null],over:null,auto:true,notes:C.map(()=>Array(n).fill(0))}}
+// What detective i can work out using only what they have seen at the table
+function deduce(S,i){const N=S.n,P=C.map((_,c)=>S.hands[i].includes(c)?1<<i:((1<<(N+1))-1)&~(1<<i)),one=m=>(m&(m-1))===0;
+ for(const e of S.ev){const q=[e.s,e.t,e.p];if(S.level>0||e.by===i)for(const j of e.pass)for(const c of q)P[c]&=~(1<<j);if(e.by===i&&e.show!=null)P[e.card]=1<<e.show}
+ for(let go=true;go;){go=false;const set=(c,m)=>{if(P[c]!==m){P[c]=m;go=true}};
+  for(const k in CAT){const m=CAT[k].filter(c=>P[c]>>N&1);if(m.length===1)set(m[0],1<<N);const y=CAT[k].find(c=>P[c]===1<<N);if(y!=null)for(const c of CAT[k])if(c!==y)set(c,P[c]&~(1<<N))}
+  if(S.level>1){for(const e of S.ev)if(e.show!=null&&e.show!==i&&e.by!==i){const m=[e.s,e.t,e.p].filter(c=>P[c]>>e.show&1);if(m.length===1)set(m[0],1<<e.show)}
+   for(let j=0;j<N;j++){const can=C.map((_,c)=>c).filter(c=>P[c]>>j&1),has=can.filter(c=>one(P[c]));
+    if(has.length===S.hands[j].length)can.forEach(c=>{if(!one(P[c]))set(c,P[c]&~(1<<j))});else if(can.length===S.hands[j].length)can.forEach(c=>set(c,1<<j))}}}
+ const open={};for(const k in CAT)open[k]=CAT[k].filter(c=>P[c]>>N&1);
+ return{open,solved:Object.values(open).every(a=>a.length===1)}}
+function reach(S,i){const d=dist(S.pos[i],S.flood);return CAT.p.filter(p=>d[p]===1||d[p]===2)}
+function aiMove(S,i,k){const r=reach(S,i),want=k.open.p.length>1?k.open.p:S.hands[i].filter(c=>c>11).concat(k.open.p);
+ const hit=r.filter(p=>want.includes(p));if(hit.length)return rnd(hit);
+ const sc=p=>{const d=dist(p,[]);return Math.min(9,...want.filter(w=>w!==S.pos[i]).map(w=>d[w]))};return shuf(r).sort((a,b)=>sc(a)-sc(b))[0]}
+function aiAsk(S,i,k){return['s','t'].map(c=>{const own=S.hands[i].filter(x=>CAT[c].includes(x));if(own.length&&(k.open[c].length===1||Math.random()<.12))return rnd(own);return rnd(k.open[c])})}
+function has(S,j,q){return S.hands[j].filter(c=>q.includes(c))}
+function aiShow(S,j,to,m){return m.find(c=>S.ev.some(e=>e.by===to&&e.show===j&&e.card===c))??rnd(m)}
+/*END*/
+
+const $=id=>document.getElementById(id);
+const D=[['You','#fff0a3'],['Juno','#ff8d7c'],['Basil','#7fdcc4'],['Wren','#c9a7ff'],['Otto','#8fc7ff']];
+const XY={12:[400,150],13:[160,205],14:[645,225],15:[385,345],16:[125,435],17:[675,440],18:[270,600],19:[545,610]};
+const LV=['Relaxed','Sharp','Ruthless'];
+
+/* ---------- drawings ---------- */
+const R=(x,y,w,h,f,o='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${o}/>`,Q=(d,f,o='')=>`<path d="${d}" fill="${f}" ${o}/>`,O=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`,L=(d,c,w=4)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const lit='#ffe98a',sh='#2c1a3655',gnd=w=>`<ellipse cx="6" cy="1" rx="${w}" ry="9" fill="#2c1a3666"/>`;
+const PL={
+12:gnd(38)+Q('M-22 0L-14-92H14L22 0Z','#fbecef')+Q('M-19-32L-17-56H17L19-32Z','#e2574c')+Q('M4 0V-92H14L22 0Z',sh)+R(-20,-98,40,7,'#4a2f58')+R(-12,-118,24,20,'#33505c')+Q('M-16-118Q0-140 16-118Z','#e2574c')+R(-5,-16,10,16,'#4a2f58'),
+13:gnd(56)+R(-50,-42,100,42,'#7fc9ae')+Q('M-50-42Q0-96 50-42Z','#a9e4cb')+Q('M6-68Q34-64 50-42V0H6Z',sh)+L('M-25 0V-59M0 0V-69M25 0V-59M-50-42H50M-50-21H50','#fbecef',3)+Q('M-42 0Q-40-30-30-34Q-20-20-22 0ZM22 0Q26-34 36-32Q44-20 42 0Z','#25705f')+R(-9,-26,18,26,'#4a2f58'),
+14:gnd(36)+R(-22,-88,44,88,'#c98d86')+R(4,-88,18,88,sh)+Q('M-28-88L0-128L28-88Z','#4a2f58')+Q('M-13-50V-68Q0-84 13-68V-50Z','#2c1a36')+Q('M-9-54Q-6-72 0-72Q6-72 9-54Z','#f1c04f')+O(0,-52,3,'#f1c04f')+Q('M-8 0V-18Q0-27 8-18V0Z',lit),
+15:gnd(56)+R(-48,-46,96,46,'#f0b7a4')+R(14,-46,34,46,sh)+Q('M-56-44L-34-80H34L56-44Z','#a43d4f')+R(20,-98,15,30,'#7a4a58')+L('M28-104Q18-114 30-122Q40-130 30-138','#d9c1d6',5)+R(-37,-33,22,18,lit)+L('M-26-33V-15M-37-24H-15','#7a4a58',2.5)+R(-3,-32,17,32,'#4a2f58')+R(24,-33,16,18,lit),
+16:gnd(50)+L('M-32 0V-20M32 0V-20M0 0V-20','#4a2f58',7)+R(-46,-62,92,44,'#5a9db0')+R(12,-62,34,44,sh)+R(-50,-68,100,8,'#fbecef')+O(-20,-41,13,'#fbecef')+O(-20,-41,9,lit)+L('M30-68V-104M18-98H42','#fbecef',4)+Q('M42-106L58-98L42-90Z','#ff7a66')+R(12,-50,20,14,lit),
+17:gnd(54)+Q('M-54 0Q-50-66 0-68Q50-66 54 0Z','#8c7291')+Q('M8-68Q50-62 54 0H20Z',sh)+Q('M-22 0V-28Q0-56 22-28V0Z','#2c1a36')+Q('M-15 0V-24Q0-44 15-24V0Z','#d69155')+L('M0-34V0M-15-17H15','#4a2f58',3)+Q('M-60 0Q-46-26-32 0ZM34 0Q46-20 58 0Z','#fdf6f2'),
+18:gnd(60)+R(-52,-44,82,44,'#3f8a93')+Q('M-58-42L-11-76L36-42Z','#fbecef')+Q('M-11-76L36-42H12Z',sh)+R(-34,-32,44,32,'#2c1a36')+Q('M-30-14H6Q0 2-12 2Q-24 2-30-14Z','#ff7a66')+L('M36 2V-22M56 4V-20M30-12H62','#c98d86',6),
+19:gnd(58)+Q('M-58-34Q-20-22 48-46Q44-6 18 2H-34Q-52-8-58-34Z','#a5644b')+Q('M6-32L48-46Q44-6 18 2H4Z',sh)+L('M-50-20Q-8-8 40-30','#6f3f3c',3)+L('M-8-24L8-116M-22-84L34-74','#6f3f3c',7)+Q('M8-102Q34-86 32-76L6-80Z','#fbecef')+O(-26,-14,6,'#2c1a36')+O(-4,-11,6,'#2c1a36')};
+const face=(skin,shirt,extra)=>Q('M12 100Q14 74 50 72Q86 74 88 100Z',shirt)+R(42,58,16,20,skin)+Q('M50 72Q70 73 82 84L88 100H58Z',sh)+`<ellipse cx="50" cy="45" rx="19" ry="23" fill="${skin}"/>`+Q('M56 23Q70 30 69 46Q67 64 52 68Q64 48 56 23Z','#2c1a3633')+O(43,45,2.4,'#2c1a36')+O(57,45,2.4,'#2c1a36')+extra;
+const PIC={
+0:['#ffb3a3',Q('M31 32Q18 42 23 56Q14 68 23 80Q28 90 40 86H60Q72 90 77 80Q86 68 77 56Q82 42 69 32Z','#3a1f2b')+face('#8f5a44','#fdf6f2',Q('M50 34Q36 36 33 58Q25 48 30 34ZM50 34Q64 36 67 58Q75 48 70 34Z','#3a1f2b')+Q('M29 32Q20 8 40 12Q50-2 62 11Q80 8 71 32Q50 24 29 32Z','#fff')+R(30,28,40,8,'#e9d3da')+L('M37 43Q42 39 47 43M37 43L34 40.500M53 43Q58 39 63 43M63 43L66 40.500','#2c1a36',2)+Q('M42 57Q46 53.500 50 55.500Q54 53.500 58 57Q50 65 42 57Z','#d8344f')+O(38,53,3.500,'#e2574c55')+O(62,53,3.500,'#e2574c55')+O(32,60,3,'#f1c04f')+O(68,60,3,'#f1c04f')+Q('M40 74L50 82L60 74L58 88L50 82L42 88Z','#e2574c'))],
+1:['#8fc7d8',face('#e8ae8b','#24556b',Q('M30 48Q31 80 50 80Q69 80 70 48Q62 56 50 54Q38 56 30 48Z','#d6d0d2')+L('M44 61H56','#8c5a55',2.5)+Q('M29 30Q30 12 50 12Q70 12 71 30Z','#24556b')+R(26,28,48,7,'#142f3d')+O(50,21,4,'#f1c04f'))],
+2:['#9be0ca',Q('M26 40Q24 14 50 14Q76 14 74 40L78 72H22Z','#231726')+face('#d9a07c','#fdf6f2',Q('M31 38Q34 22 50 22Q66 22 69 38Q58 32 50 24Q42 34 31 38Z','#231726')+L('M35 45a8 8 0 1 0 16 0a8 8 0 1 0-16 0M51 45a8 8 0 1 0 14 0a8 8 0 1 0-14 0','#1c7168',2.5)+L('M45 59H55','#2c1a36',2.5))],
+3:['#cdb4f2',face('#f3c9ae','#6a3f93',Q('M30 44Q20 16 48 16Q78 8 72 44Q68 30 54 28Q40 30 30 44Z','#c8643a')+L('M42 56Q46 52 50 55Q54 52 58 56','#c8643a',3)+Q('M36 74Q50 84 64 74L62 84Q50 92 38 84Z','#f1c04f')+Q('M74 62Q92 34 94 14Q74 26 70 60Z','#fff'))],
+4:['#f6d37a',Q('M24 52Q16 18 50 14Q84 18 76 52Q78 66 68 66H32Q22 66 24 52Z','#ece4ea')+face('#f0bfa2','#a43d4f',Q('M31 40Q32 22 52 22Q68 22 69 40Q56 36 46 27Q42 36 31 40Z','#ece4ea')+L('M44 57H56','#b3263c',3.5)+O(38,76,3.5,'#fff')+O(46,80,3.5,'#fff')+O(54,80,3.5,'#fff')+O(62,76,3.5,'#fff')+O(31,52,3,'#1c7168')+O(69,52,3,'#1c7168'))],
+5:['#b9d6a0',face('#6e4433','#b5722f',Q('M32 36Q34 21 50 21Q66 21 68 36Q50 30 32 36Z','#2b1a1c')+L('M42 57Q50 65 58 57','#fff',3)+L('M57 37a9 9 0 1 0 .1 0','#f1c04f',3.5)+L('M66 48Q74 60 68 76','#f1c04f',2)+Q('M38 74L50 80L62 74V86L50 80L38 86Z','#1c7168'))],
+6:['#a9d9e2',L('M22 80L58 40','#6a3f93',12)+L('M58 40L70 27','#ccd3da',8)+O(74,23,8,'#f1c04f')+O(74,23,3,'#2c1a36')+L('M62 68Q80 62 88 44','#fff',4)],
+7:['#f7c8b8',L('M42 54L82 84M70 75L78 65M80 83L88 73','#7b5a35',8)+`<circle cx="30" cy="42" r="17" fill="none" stroke="#7b5a35" stroke-width="9"/>`+L('M20 34Q24 27 32 27','#d9ae6b',3)],
+8:['#c5d8a4',R(20,72,60,10,'#4a2f58')+O(46,50,25,'#8b5e3c')+L('M27 42H65M23 51H69M27 60H65','#e6c190',5)+O(46,50,7,'#4a2f58')+L('M46 50L80 28V16','#4a2f58',7)],
+9:['#d8c2ee',`<g transform="rotate(-7 50 50)">`+R(26,17,54,68,sh)+R(22,13,54,68,'#fffaf0')+Q('M62 13H76V27Z','#d9c1d6')+L('M31 30H53M31 40H66M31 50H62M31 60H50','#4a2f58',3)+O(64,68,8,'#e2574c')+O(64,68,4,'#a43d4f')+'</g>'+Q('M58 60Q74 40 94 34Q84 56 62 64Z','#6a3f93')+L('M54 68L84 42','#2c1a36',2.5)],
+10:['#8ed0cf',L('M34 24Q30 52 36 94M66 24Q62 52 68 94','#8a5a34',5)+L('M29 38H69M28 54H68M30 70H70M32 86H72','#4a2f58',7)+L('M34 26V14Q34 6 25 7Q17 9 20 18M66 26V14Q66 6 75 7Q83 9 80 18','#58707c',6)],
+11:['#f4dd8d',Q('M40 34V18H60V34Q76 42 76 58V84Q76 90 70 90H30Q24 90 24 84V58Q24 42 40 34Z','#6a3f93')+Q('M60 34Q76 42 76 58V84Q76 90 70 90H60Z',sh)+R(37,10,26,11,'#c98d5b')+R(30,54,40,24,'#fbecef')+Q('M54 58A9 9 0 1 0 56 73A11 11 0 0 1 54 58Z','#6a3f93')]};
+const pic=c=>c>11?`<svg viewBox="-90 -145 180 155" aria-hidden="true">${R(-300,-145,600,170,'#4f9297')+R(-300,-3,600,30,'#a06a86')+PL[c]}</svg>`:`<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMax meet" style="background:${PIC[c][0]}" aria-hidden="true">${PIC[c][1]}</svg>`;
+const card=(c,a='')=>a?`<button class="card" ${a}>${pic(c)}<i>${C[c][0]}</i></button>`:`<div class="card">${pic(c)}<i>${C[c][0]}</i></div>`;
+/* ---------- the story ---------- */
+const WICK=face('#eab494','#e9b83c',Q('M30 50Q31 78 50 79Q69 78 70 50Q62 58 50 57Q38 58 30 50Z','#fff')+L('M44 62H56','#8c5a55',2.5)+Q('M20 38Q32 32 34 18Q50 6 66 18Q68 32 80 38Q50 30 20 38Z','#e9b83c')+Q('M56 13Q65 15 66 18Q68 32 80 38Q68 34 57 33Z',sh));
+const scene=(inner,sky='#123f4a')=>`<svg viewBox="0 0 360 170" style="display:block;width:100%;border-radius:14px;margin-bottom:14px" aria-hidden="true">${R(0,0,360,170,sky)+[[24,30],[88,16],[150,44],[215,20],[282,38],[336,18]].map(([x,y])=>O(x,y,2,'#d8efe6')).join('')+Q('M0 128Q90 104 180 126T360 118V170H0Z','#5f3d66')+inner}</svg>`;
+const bust=(a,x,w=130)=>`<svg x="${x}" y="${170-w}" width="${w}" height="${w}" viewBox="0 0 100 100">${a}</svg>`,at=(p,x,y,k=1)=>`<g transform="translate(${x} ${y}) scale(${k})">${PL[p]}</g>`;
+const dark=R(-10,-117,20,18,'#2c1a36');
+const towerDark=(x,y,k)=>at(12,x,y,k)+`<g transform="translate(${x} ${y}) scale(${k})">${dark}</g>`;
+function story(){const[s,t,l]=S.sol,N=nm(s),F=N.split(' ')[0],w=[0,2,4].includes(s),he=w?'she':'he',He=w?'She':'He',his=w?'her':'his',him=w?'her':'him',D0=S.over>0?who(S.over):'You',rd=`${S.round} round${S.round>1?'s':''}`;
+ const why=[`${N} had cooked at Gull Rock for eleven summers, watching the ships sail safely past without stopping. One dark night, ${he} thought, would bring every captain ashore and fill the dining room at last.`,
+ `${N} once earned a good living guiding ships through the rocks. Then the great lamp made it easy, and nobody needed a pilot. With the light gone, every captain would need ${him} again.`,
+ `${N} had spent three years studying the sea creatures that glow around Gull Rock, and the lighthouse beam spoiled every reading. All ${he} wanted was one truly dark night.`,
+ `${N} hadn't written a decent line in a year. What ${he} needed, ${he} decided, was a real mystery to write about. So ${he} made one.`,
+ `${N}'s hotel was deep in debt, though ${he} smiled and told the guests otherwise. Then a collector on the mainland offered a fortune for the great lamp, no questions asked.`,
+ `${N} knew the lamp's clockwork the moment ${he} saw it. It was ${his} grandfather's design, and nobody had ever given the old man credit. ${F} meant to take it home.`][s];
+ const how=[`While Tobias Wick, the keeper, made his midnight rounds downstairs, ${F} crept up the outside stair to the gallery. ${He} ran a glass cutter around a pane of the lamp room window, lifted the glass away without a sound, and eased the great lamp out through the gap.`,
+ `Tobias Wick, the keeper, locks the lamp room every night and sleeps with the key around his neck. ${F} didn't need it. The skeleton key turned on the first try, and ${he} carried the lamp down the stairs while Wick snored. Then ${he} locked the door again, which is why Wick swore nobody had been inside.`,
+ `The lamp was far too heavy to carry past Tobias Wick, the keeper, who was reading by the front door. So ${F} clamped a hand winch to the gallery rail and lowered the lamp down the outside of the tower, one turn at a time. Wick heard the clanking and took it for the storm.`,
+ `Tobias Wick, the keeper, got a letter under his door just before midnight: "Boat in trouble at the north landing. Come at once." He ran out into the rain and found nothing but empty water. ${F} had forged the note, and the lamp room stood open and unguarded behind him.`,
+ `Tobias Wick, the keeper, sat by the front door all evening playing cards, certain nobody could get past him. Nobody did. ${F} hooked a rope ladder over the gallery rail, climbed the outside of the tower, and came down again with the lamp strapped to ${his} back.`,
+ `${F} kindly brought Tobias Wick, the keeper, a mug of cocoa to keep out the cold. There was sleeping tonic in it. Wick was snoring before the clock struck twelve, and ${F} stepped over his boots and walked out with the lamp.`][t-6];
+ const hid=[`Everyone searched the island, but the lamp had never left the lighthouse. ${F} pushed it under the stairs at the foot of the tower, behind the old paint tins. What gave ${him} away was a clean circle in the dust.`,
+ `${F} hurried to the greenhouse and hid the lamp among the ferns, under the biggest flowerpot ${he} could find. What gave ${him} away was the row of seedlings ${he} trampled in the dark.`,
+ `${F} climbed the bell tower and hung the lamp inside the great bell, in place of the clapper. It was a clever spot, until one o'clock came and the bell didn't ring.`,
+ `${F} slipped into the kitchen and buried the lamp deep in the flour bin. It would have worked, if ${he} hadn't left a trail of white footprints to the back door.`,
+ `${F} took the lamp to the tide lab and sank it in a sample tank, under a thick layer of seaweed. But the tank had been full to the brim, and the floor was soaking wet.`,
+ `${F} dragged the lamp to the salt cellar and buried it under a mound of salt. By morning it would have looked untouched, but ${his} boots were still sparkling with white crystals.`,
+ `${F} ran for the boathouse and tucked the lamp beneath an upturned rowboat. ${He} forgot one thing: every other boat was wet from the storm, and the cover on that one had been moved.`,
+ `${F} raced the tide to the old shipwreck and shut the lamp in the captain's locker. ${He} thought the rising water would guard it until morning, but ${his} lantern was seen bobbing across the sand.`][l-12];
+ const end=S.over<0?`You were close, but your accusation didn't hold up, and that was all the time ${F} needed. ${He} was on the morning ferry before anyone thought to check the ${nm(l).toLowerCase()}. Tobias Wick found his lamp there a week later, and he has slept beside it ever since.`:`After ${rd} of questions, ${S.over?`${D0} gathered`:'you gathered'} everyone in the lighthouse and laid out the whole story. ${F} went pale, then confessed. Tobias Wick carried the lamp up the stairs himself, and before dawn the light was sweeping over Gull Rock again.`;
+ const tool=`<g>${O(262,84,62,PIC[t][0])}<svg x="214" y="36" width="96" height="96" viewBox="0 0 100 100">${PIC[t][1]}</svg></g>`;
+ return[['Why it was done',why,scene(towerDark(272,146,.95)+bust(PIC[s][1],34))],['How the lamp was stolen',how,scene(tool+bust(PIC[s][1],34))],['Where it was hidden',hid,scene(O(250,100,64,'#fff0a333')+O(250,100,44,'#fff0a344')+at(l,250,150,.9)+bust(PIC[s][1],20,110))],S.over<0?['How the thief got away',end,scene(towerDark(280,146,.95)+bust(WICK,34),'#7a4a68')]:['How the light came back',end,scene(Q('M272 34L-20-20V110Z','#fff0a366')+Q('M272 34L400 0V80Z','#fff0a366')+at(12,272,146,.95)+O(272,42,11,'#fffbe0')+bust(WICK,34))]]}
+function storyPage(){const i=S.page,[h,t,a]=story()[i];return`${i?'':`<p style="font-weight:800;color:var(--glow)">${S.over===0?'You solved the case!':S.over>0?`${who(S.over)} solved the case first.`:'The case got away from you.'} Here's what really happened.</p>`}<h2>${h}</h2>${a}<p style="font-size:18px">${t}</p><div class="row"><button class="go" id="sn">${i<3?'Continue':'Close the case'}</button>${i?'<button id="sb">Back</button>':'<button id="sk">Skip the story</button>'}<span class="soft">Part ${i+1} of 4</span></div>`}
+const pawn=i=>`<svg viewBox="0 0 26 34"><path d="M13 34C6 24 1 20 1 12A12 12 0 0 1 25 12C25 20 20 24 13 34Z" fill="${D[i][1]}" stroke="#2c1a36" stroke-width="2.5"/></svg><b>${D[i][0][0]}</b>`;
+
+function drawMap(){
+ const land='M400 30C520 10 640 70 730 150C800 220 760 320 785 430C800 540 700 660 560 672C430 690 280 690 180 650C70 610 20 520 28 410C30 310 20 230 80 150C160 60 290 50 400 30Z';
+ const road=([a,b],k)=>{const[x,y]=XY[a],[u,v]=XY[b],m=k%2?18:-18;return`M${x} ${y}Q${(x+u)/2+m} ${(y+v)/2+m} ${u} ${v}`};
+ $('map').innerHTML=`<svg viewBox="0 0 800 690" aria-hidden="true"><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#a9708a"/><stop offset="1" stop-color="#7d4f7c"/></linearGradient><linearGradient id="bm"><stop stop-color="#fff0a3" stop-opacity=".95"/><stop offset="1" stop-color="#fff0a3" stop-opacity="0"/></linearGradient></defs>
+ ${[60,170,300,420,540,640].map((y,i)=>L(`M${i%2?-30:690} ${y}q20-14 40 0t40 0t40 0`,'#2c7378',5)).join('')}
+ <path d="${land}" fill="#d8efe6" opacity=".35" transform="translate(-16 -10) scale(1.04)"/><path d="${land}" fill="#432a50" transform="translate(0 17)"/><path d="${land}" fill="url(#g)"/>
+ ${Q('M90 300Q150 250 230 290Q290 330 230 370Q140 390 90 300ZM470 90Q560 70 600 120Q560 160 490 140ZM440 470Q520 440 590 490Q560 540 470 520Z','#b87f93')}
+ ${E.map((e,k)=>S.flood.includes(k)&&S.over==null?L(road(e,k),'#1c6a72',20)+`<path d="${road(e,k)}" fill="none" stroke="#a9e4e0" stroke-width="5" stroke-dasharray="14 14" stroke-linecap="round"/>`:L(road(e,k),'#6e4470',19)+L(road(e,k),'#f0cfc4',12)).join('')}
+ ${[[270,130],[300,250],[540,300],[250,470],[480,440],[70,320],[740,330],[410,640],[150,560],[640,560]].map(([x,y],i)=>`<g transform="translate(${x} ${y}) scale(${i%2?.8:1})">${Q('M-4 0H4V-14H-4Z','#4a2f58')+Q('M-19-10Q0-26-3-54Q20-28 19-10Z','#2d6f68')+Q('M3-10Q8-30-3-54Q20-28 19-10Z','#1f524f')}</g>`).join('')}
+ <g id="beam">${Q('M400 24L-60-70V130Z','url(#bm)','transform="rotate(180 170 24)" style="display:none"')}<path d="M400 24L860-60V120Z" fill="url(#bm)"/><g transform="translate(800 0) scale(-1 1)"><path d="M400 24L860-60V120Z" fill="url(#bm)"/></g></g>
+ ${CAT.p.map(p=>`<g transform="translate(${XY[p]})">${PL[p]}</g>`).join('')}${S.over!=null&&S.over>=0?O(400,40,13,'#fffbe0'):''}</svg>`
+ +CAT.p.map(p=>{const on=S.turn===0&&S.phase==='move'&&S.over==null&&started&&reach(S,0).includes(p);return`<button id="pl${p}" class="place ${on?'on':''}" ${on?'':'disabled'} data-go="${p}" style="left:${XY[p][0]/8}%;top:${XY[p][1]/6.9}%"><span>${C[p][0]}</span></button>`}).join('')
+ +(started?S.pos:[]).map((p,i)=>{const[x,y]=spot(p,i);return`<div class="pawn" id="pw${i}" style="left:${x}%;top:${y}%">${pawn(i)}</div>`}).join('');
+ $('map').classList.toggle('won',S.over!=null&&S.over>=0)}
+const spot=(p,i)=>{const o=S.pos.map((q,j)=>q===p?j:-1).filter(j=>j>=0),k=o.indexOf(i);return[(XY[p][0]+62)/8+k*2.7-(XY[p][0]>600?17:0),(XY[p][1]-12)/6.9-(k%2)*2]};
+
+/* ---------- state and flow ---------- */
+let S,run=0,started=false,saved=null,live=null,cfg={n:4,level:1},wins=0;
+try{wins=+localStorage.getItem('grb-wins')||0}catch{}
+const save=()=>{saved=started?JSON.parse(JSON.stringify(S)):null;try{localStorage.setItem('grb',JSON.stringify(saved))}catch{}};
+const dot=i=>`<span class="dot" style="background:${D[i][1]}"></span>`;
+const nm=c=>C[c][0],who=i=>D[i][0];
+function line(e){const y=e.by===0;let r=e.show==null?'Nobody could disprove it.':e.show===0?`You showed ${nm(e.card)}.`:y?`${who(e.show)} showed you ${nm(e.card)}.`:`${who(e.show)} showed a card.`;
+ return`<li>${dot(e.by)}<b>${who(e.by)}</b> asked about ${nm(e.s)}, ${nm(e.t).toLowerCase()}, ${nm(e.p).toLowerCase()}. ${r}${e.pass.length&&e.show!=null?` <span class="soft">No help from ${e.pass.map(j=>j?who(j):'you').join(', ')}.</span>`:''}</li>`}
+function mark(c,j,v){S.notes[c][j]=v;if(v===2)S.notes[c].forEach((_,k)=>{if(k!==j)S.notes[c][k]=1})}
+function autoNote(e){if(!S.auto)return;for(const j of e.pass)for(const c of[e.s,e.t,e.p])if(S.notes[c][j]!==2)mark(c,j,1);if(e.by===0&&e.show!=null)mark(e.card,e.show,2)}
+
+function panel(){const p=$('panel');let h='';const acc='<button class="hot" id="accuse">Name the thief</button>';
+ if(!started)h=`<h2>The lamp is gone</h2>${scene(towerDark(272,146,.95)+bust(WICK,34))}<p>Tobias Wick has kept the Gull Rock lighthouse for forty years and never missed a night. Tonight, at midnight and high tide, his great lamp vanished and the island went dark.</p><p>Six guests were ashore, and Wick is sure one of them did it. Work out <b>who</b> took it, <b>what</b> they used to get the lamp out and <b>where</b> it's hidden before the other detectives do.</p>${setup()}<div class="row"><button class="go" id="begin">Start investigating</button></div>`;
+ else if(S.over!=null&&(S.page??4)<4)h=storyPage();
+ else if(S.over!=null){const[s,t,l]=S.sol;h=`<h2>${S.over===0?'Case closed. You lit the lamp!':S.over===-1?'Wrong accusation':`${who(S.over)} solved it first`}</h2><p>${nm(s)} took the lamp with the ${nm(t).toLowerCase()} and hid it in the ${nm(l).toLowerCase()}. ${S.over===0?`Solved in ${S.round} round${S.round>1?'s':''}. Cases won: ${wins}.`:S.over===-1?'The real thief slipped away on the morning ferry.':'Better luck with the next case.'}</p><div class="cards" style="max-width:360px;margin-bottom:14px">${S.sol.map(c=>card(c)).join('')}</div><button class="go" id="again">New game</button> <button id="tell">${S.over<0?'Read what really happened':'Read the story again'}</button>`}
+ else if(live)h=live;
+ else if(S.phase==='move'){const r=S.ev.slice(-(S.n-1)).filter(e=>e.by);h=`<h2>Your turn: pick a glowing place</h2><p class="soft">Round ${S.round}. You can walk up to two paths. Dashed paths are under water.</p>${r.length&&S.round>1?`<ul class="list">${r.map(line).join('')}</ul>`:''}<div class="row">${acc}</div>`}
+ else if(S.phase==='ask'){const g=(k,i)=>`<div class="cards six">${CAT[k].map(c=>card(c,`id="a${c}" data-pick="${i},${c}" aria-pressed="${S.pick[i]===c}"`).replace('class="card"',`class="card ${S.notes[c].includes(2)?'no':''}"`)).join('')}</div>`;
+  h=`<h2>Question the table: ${nm(S.pos[0]).toLowerCase()}</h2><h3 class="q" style="margin-top:4px">Who took it?</h3>${g('s',0)}<h3 class="q">What did they use?</h3>${g('t',1)}<div class="row" style="margin-top:14px"><button class="go" id="ask" ${S.pick.includes(null)?'disabled':''}>Ask</button>${acc}</div>`}
+ else{const e=S.ev.at(-1);h=`<h2>${e.show==null?'Nobody can disprove it':`${who(e.show)} shows you a card`}</h2><p>You asked about ${nm(e.s)}, ${nm(e.t).toLowerCase()}, ${nm(e.p).toLowerCase()}.${e.pass.length?` ${e.pass.map(who).join(', ')} had none of them.`:''}</p>${e.show!=null?`<div style="width:120px;margin-bottom:14px">${card(e.card)}</div>`:''}<div class="row"><button class="go" id="end">End turn</button>${acc}</div>`}
+ p.innerHTML=h}
+function setup(){return`<h3>Rival detectives</h3><div class="row seg">${[3,4,5].map(n=>`<button id="n${n}" data-n="${n}" aria-pressed="${cfg.n===n}">${n-1}</button>`).join('')}</div><h3>How clever are they?</h3><div class="row seg" style="margin-bottom:16px">${LV.map((l,i)=>`<button id="v${i}" data-v="${i}" aria-pressed="${cfg.level===i}">${l}</button>`).join('')}</div>`}
+function notes(){const G=['','✕','✓','?'],W=['blank','no','yes','maybe'];
+ $('notes').innerHTML=`<h2>Notebook</h2><p>Tap a square to change it: ✕ doesn't have it, ✓ has it, ? maybe.</p><table><thead><tr><th></th>${S.pos.map((_,j)=>`<th><i style="background:${D[j][1]}"></i>${who(j)}</th>`).join('')}</tr></thead>${[['s','Who'],['t','What'],['p','Where']].map(([k,l])=>`<tbody><tr class="cat"><th colspan="${S.n+1}">${l}</th></tr>${CAT[k].map(c=>`<tr class="${S.notes[c].includes(2)?'out':S.notes[c].every(v=>v===1)?'hit':''}"><th>${nm(c)}</th>${S.notes[c].map((v,j)=>`<td><button id="m${c}-${j}" data-m="${c},${j}" data-v2 data-v="${v}" aria-label="${nm(c)}, ${who(j)}: ${W[v]}">${G[v]||'<span style="opacity:.35">·</span>'}</button></td>`).join('')}</tr>`).join('')}</tbody>`).join('')}</table><label><input type="checkbox" id="auto" ${S.auto?'checked':''}> Fill in what I see automatically</label>`}
+function draw(){const f=document.activeElement?.id;$('new').hidden=!started||S.over!=null;drawMap();panel();notes();
+ $('hand').innerHTML=`<h2>Your evidence</h2><p class="soft">${started?'These cards are in your hand, so none of them is the answer.':'Your cards are dealt when you start.'}</p>${started?`<div class="cards">${S.hands[0].map(c=>card(c)).join('')}</div>`:''}`;
+ $('log').innerHTML=S.ev.length?[...S.ev].reverse().map(line).join(''):'<li>No questions asked yet.</li>';
+ if(f)$(f)?.focus({preventScroll:true})}
+function say(h){live=h;panel()}
+function finish(w){S.over=w;S.page=w<0?4:0;live=null;if(w===0){wins++;try{localStorage.setItem('grb-wins',wins)}catch{}}save();draw()}
+function move(i,p){S.pos[i]=p;S.pos.forEach((q,j)=>{const[x,y]=spot(q,j),e=$('pw'+j);e.style.left=x+'%';e.style.top=y+'%'})}
+let showPick=null,nextTap=null;
+function tap(h,label){say(h+`<div class="row"><button class="go" id="next">${label}</button></div>`);const b=$('next');b.focus({preventScroll:true});b.scrollIntoView({block:'nearest'});return new Promise(r=>nextTap=r)}
+function toSetup(){run++;showPick=nextTap=live=null;started=false;S=deal(cfg.n,cfg.level);save();draw();$('panel').scrollIntoView({block:'nearest'})}
+async function rivals(){const me=run;
+ while(S.turn!==0&&S.over==null){const i=S.turn,k=deduce(S,i);
+  if(k.solved){await tap(`<h2>${who(i)} is ready to name the thief</h2><p>${who(i)} has worked out all three answers and is making an accusation.</p>`,'Hear the accusation');if(me!==run)return;return finish(i)}
+  const p=aiMove(S,i,k);move(i,p);
+  const[s,t]=aiAsk(S,i,k),q=[s,t,p],e={by:i,s,t,p,pass:[],show:null,card:null};
+  const head=`<h2>${who(i)} asks at the ${nm(p).toLowerCase()}</h2><div class="cards" style="max-width:360px;margin-bottom:12px">${q.map(c=>card(c)).join('')}</div>`;
+  let first=-1;for(let d=1;d<S.n&&first<0;d++){const j=(i+d)%S.n;if(has(S,j,q).length)first=j}
+  if(first!==0){await tap(head,'See who answers');if(me!==run)return}
+  const none=()=>e.pass.map(j=>`<li>${dot(j)}<b>${who(j)}</b> ${j?'has':'have'} none of these cards.</li>`).join('');
+  for(let d=1;d<S.n;d++){const j=(i+d)%S.n,m=has(S,j,q);if(!m.length){e.pass.push(j);continue}
+   e.show=j;if(j===0){say(head+(e.pass.length?`<ul class="list">${none()}</ul>`:'')+`<p><b>Choose a card to show ${who(i)}.</b> Only they will see it.</p><div class="row">${m.map(c=>`<button class="go" id="s${c}" data-show="${c}">${nm(c)}</button>`).join('')}</div>`);
+    e.card=await new Promise(r=>showPick=r);showPick=null;if(me!==run)return}else e.card=aiShow(S,j,i,m);break}
+  S.ev.push(e);autoNote(e);notes();
+  await tap(head+`<ul class="list">${none()}<li>${e.show==null?`${dot(i)}<b>Nobody</b> could disprove it.`:`${dot(e.show)}<b>${who(e.show)}</b> showed ${who(i)} ${e.show?'a card':nm(e.card)}.`}</li></ul>`,(i+1)%S.n?`Next: ${who(i+1)}`:'Start my turn');if(me!==run)return;
+  S.turn=(i+1)%S.n;if(S.turn===0){S.round++;S.flood=tide();S.phase='move';S.pick=[null,null]}save()}
+ live=null;draw()}
+function begin(){run++;showPick=null;live=null;S=deal(cfg.n,cfg.level);S.hands[0].sort((a,b)=>a-b);C.forEach((_,c)=>mark(c,0,S.hands[0].includes(c)?2:1));started=true;save();draw()}
+
+const dlg=$('dlg'),openDlg=dlg.showModal.bind(dlg);
+// Focus the pop-up itself, so the browser doesn't scroll down to its first button
+dlg.tabIndex=-1;dlg.showModal=()=>{openDlg();dlg.focus({preventScroll:true});dlg.scrollTop=0};
+function accuse(){const a=[S.pick[0],S.pick[1],S.phase==='move'?null:S.pos[0]];
+ const f=()=>{dlg.innerHTML=`<h2>Name the thief</h2><p>One chance only. If any part is wrong, you lose the case.</p>${[['s','Who'],['t','What'],['p','Where']].map(([k,l],i)=>`<h3 class="q">${l}</h3><div class="cards">${CAT[k].map(c=>card(c,`id="x${c}" data-x="${i},${c}" aria-pressed="${a[i]===c}"`).replace('class="card"',`class="card ${S.notes[c].includes(2)?'no':''}"`)).join('')}</div>`).join('')}<div class="row" style="margin-top:16px"><button class="hot" id="xgo" ${a.includes(null)?'disabled':''}>Make the accusation</button><button data-close>Not yet</button></div>`};
+ f();dlg.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.x){const[i,c]=b.dataset.x.split(',').map(Number),y=dlg.scrollTop;a[i]=c;f();dlg.scrollTop=y;$('x'+c).focus({preventScroll:true})}else if(b.id==='xgo'){dlg.close();finish(a.every((c,i)=>c===S.sol[i])?0:-1);$('map').scrollIntoView({block:'start'})}else dlg.close()};dlg.showModal()}
+$('rules').onclick=()=>{dlg.innerHTML=`<h2>How to play</h2><p>Six suspects, six tools and eight hiding places make 20 evidence cards. One of each is the secret answer. The rest are dealt out, so any card in someone's hand is <b>not</b> the answer.</p><ol><li><b>Move.</b> Walk up to two paths to a glowing place. You have to move every turn, and the tide floods two paths each round.</li><li><b>Ask.</b> Pick a suspect and a tool. The place is wherever you're standing.</li><li><b>Watch.</b> Going round the table, the first detective holding any of those three cards must show you one, and the others see only that a card was shown. Anyone skipped has none of the three.</li><li><b>Take notes.</b> When every square in a row is ✕, nobody holds that card and it's part of the answer.</li><li><b>Name the thief</b> at any point in your turn. Get all three right and you win. Get one wrong and you lose.</li></ol><p>The rivals play fair: they work only from their own cards and what they've seen at the table.</p><button class="go" data-close>Got it</button>`;dlg.onclick=e=>{if(e.target.closest('[data-close]'))dlg.close()};dlg.showModal()};
+$('new').onclick=()=>{dlg.innerHTML=`<h2>Leave this case?</h2><p>The case you're working on will end, and you can choose your rivals for a new one.</p><div class="row"><button class="go" id="leave">Leave and start over</button><button data-close>Keep playing</button></div>`;
+ dlg.onclick=e=>{const b=e.target.closest('button');if(!b)return;dlg.close();if(b.id==='leave')toSetup()};dlg.showModal()};
+function opt(b){if(b.dataset.n)cfg.n=+b.dataset.n;else if(b.dataset.v)cfg.level=+b.dataset.v;else return false;return true}
+$('map').onclick=e=>{const b=e.target.closest('.on');if(!b)return;const p=+b.dataset.go;S.phase='ask';move(0,p);save();draw()};
+$('panel').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+ if(opt(b)){if(S.n!==cfg.n)S=deal(cfg.n,cfg.level);return draw()}
+ if(b.id==='next'){const r=nextTap;nextTap=null;return r?.()}
+ if(b.dataset.pick){const[i,c]=b.dataset.pick.split(',').map(Number);S.pick[i]=c;save();return draw()}
+ const pg={sn:S.page+1,sb:S.page-1,sk:4,tell:0}[b.id];if(pg!=null){S.page=pg;panel();const x=$('sn')||$('again');x.focus({preventScroll:true});x.scrollIntoView({block:'nearest'});return}
+ if(b.dataset.show)return showPick?.(+b.dataset.show);
+ if(b.id==='begin')begin();if(b.id==='again')toSetup();if(b.id==='accuse')accuse();
+ if(b.id==='ask'){const[s,t]=S.pick,p=S.pos[0],v={by:0,s,t,p,pass:[],show:null,card:null};for(let j=1;j<S.n;j++){const m=has(S,j,[s,t,p]);if(m.length){v.show=j;v.card=aiShow(S,j,0,m);break}v.pass.push(j)}S.ev.push(v);autoNote(v);S.phase='done';save();draw();const r=$('panel').getBoundingClientRect();if(r.top<0||r.top>innerHeight-200)$('map').scrollIntoView({block:'start'})}
+ if(b.id==='end'){S.turn=1;S.phase='wait';save();draw();rivals()}};
+$('notes').onclick=e=>{const b=e.target.closest('[data-m]');if(b&&started){const[c,j]=b.dataset.m.split(',').map(Number);S.notes[c][j]=(S.notes[c][j]+1)%4;if(saved)saved.notes=JSON.parse(JSON.stringify(S.notes));try{localStorage.setItem('grb',JSON.stringify(saved))}catch{}notes();$(b.id).focus({preventScroll:true})}};
+$('notes').onchange=e=>{if(e.target.id==='auto'){S.auto=e.target.checked;if(saved)saved.auto=S.auto}};
+function start(d){let g=d?.g;if(!g)try{g=JSON.parse(localStorage.getItem('grb'))}catch{}
+ if(g?.sol&&g.over==null){S=g;started=true;saved=g=JSON.parse(JSON.stringify(g));cfg={n:S.n,level:S.level};draw();if(S.turn)rivals()}else{S=deal(4,1);draw()}}
+window.claude?.hot?.snapshot?.(()=>({g:saved}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
