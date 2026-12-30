@@ -8,6 +8,13 @@ Open `index.html` in any modern browser. There is nothing to install or build.
 
 To play it online, turn on GitHub Pages: **Settings > Pages > Deploy from a branch**, then choose `main` and `/ (root)`.
 
+## Install as an app
+
+Once it is hosted on GitHub Pages, the game can be installed and played offline.
+
+- **Android, Windows, Mac (Chrome or Edge):** tap **Install app** at the top of the page.
+- **iPhone and iPad (Safari):** tap **Share**, then **Add to Home Screen**.
+
 ## How it works
 
 - Walk up to two paths each turn. The tide floods two paths every round.
@@ -18,7 +25,7 @@ To play it online, turn on GitHub Pages: **Settings > Pages > Deploy from a bran
 
 ## Technical notes
 
-Everything is in `index.html`: plain HTML, CSS and JavaScript, with all art drawn as inline SVG. Fonts load from Google Fonts and fall back to system fonts offline. The case in progress and your win count are saved in the browser's local storage.
+The game is in `index.html`: plain HTML, CSS and JavaScript, with all art drawn as inline SVG. `manifest.webmanifest`, `sw.js` and the icons make it installable and available offline. Fonts load from Google Fonts and fall back to system fonts offline. The case in progress and your win count are saved in the browser's local storage.
 
 ## Copyright
 

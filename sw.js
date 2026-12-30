@@ -1,0 +1,21 @@
+// Offline support. The page itself is fetched fresh when online, so updates arrive on the next open.
+const PREFIX='gull-rock-',CACHE=PREFIX+'3d6e4b68';
+const FILES=['./','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
+self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith(PREFIX)&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',e=>{
+  const r=e.request,u=new URL(r.url);
+  if(r.method!=='GET')return;
+  if(r.mode==='navigate'){
+    e.respondWith(fetch(r).then(res=>{if(res.ok){const copy=res.clone();e.waitUntil(caches.open(CACHE).then(c=>c.put('./',copy)))}return res}).catch(()=>caches.open(CACHE).then(c=>c.match('./'))));
+    return;
+  }
+  const font=/(^|\.)fonts\.(googleapis|gstatic)\.com$/.test(u.hostname);
+  if(u.origin!==location.origin&&!font)return;
+  e.respondWith(caches.open(CACHE).then(async c=>{
+    const hit=await c.match(r);if(hit)return hit;
+    const res=await fetch(r);
+    if(res.ok||res.type==='opaque')e.waitUntil(c.put(r,res.clone()));
+    return res;
+  }));
+});

@@ -4,17 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="An original whodunit deduction game. Work out who stole the lighthouse lamp before your rival detectives do.">
+<meta name="theme-color" content="#0e4a50">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Gull Rock">
 <title>Gull Rock blackout</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Sansita+Swashed:wght@700&display=swap">
 <style>
-html,body{margin:0}[hidden]{display:none!important}
+html,body{margin:0}html{background:#0e4a50;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}
 :root{color-scheme:dark;--sea:#0e4a50;--deep:#0a383e;--plum:#2c1a36;--plum2:#432a50;--line:#6b4a78;--ink:#fdf1f3;--soft:#d9c1d6;--glow:#fff0a3;--coral:#ff7a66;--paper:#fbecef;--pink:#2c1a36}
 *{box-sizing:border-box;min-width:0}
 body{background:var(--sea);color:var(--ink);font:500 17px/1.45 "Alegreya Sans",Candara,sans-serif;overflow-x:clip}
 .in{max-width:1240px;margin:auto;padding-left:max(2.5vw,16px,env(safe-area-inset-left,0px));padding-right:max(2.5vw,16px,env(safe-area-inset-right,0px))}
 header{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding-block:12px 4px}
 h1{font:700 clamp(27px,5vw,40px)/1.05 "Sansita Swashed",Georgia,serif;margin:0}
-.ttl{margin-right:auto}.ttl p{margin:3px 0 0;font-size:16px;color:var(--glow)}
+.ttl{margin-right:auto}.ttl a{color:inherit;display:inline-block;padding:4px 0;text-underline-offset:3px}.ttl a:focus-visible{outline:3px solid var(--glow);outline-offset:2px}.ttl p{margin:3px 0 0;font-size:16px;color:var(--glow)}
 h2{font:700 23px/1.15 "Sansita Swashed",Georgia,serif;margin:0 0 8px}
 h3{font-size:16px;margin:14px 0 6px}
 p{margin:0 0 10px}
@@ -87,7 +92,7 @@ dialog li{margin-bottom:6px}
 </style>
 </head>
 <body>
-<header class="in"><div class="ttl"><h1>Gull Rock blackout</h1><p>Built by J O Apps</p></div><button id="rules">How to play</button><button id="new">New game</button></header>
+<header class="in"><div class="ttl"><h1>Gull Rock blackout</h1><p><a href="https://jowensapps.wixsite.com/jo-apps-developer" target="_blank" rel="noopener">Built by J O Apps</a></p></div><button id="rules">How to play</button><button id="install" hidden>Install app</button><button id="new">New game</button></header>
 <main class="in">
 <div class="col"><div class="map" id="map"></div><section class="box" id="panel" aria-live="polite"></section></div>
 <div class="col"><section class="box" id="hand"></section><section class="box note" id="notes"></section>
@@ -290,6 +295,22 @@ function start(d){let g=d?.g;if(!g)try{g=JSON.parse(localStorage.getItem('grb'))
  if(g?.sol&&g.over==null){S=g;started=true;saved=g=JSON.parse(JSON.stringify(g));cfg={n:S.n,level:S.level};draw();if(S.turn)rivals()}else{S=deal(4,1);draw()}}
 window.claude?.hot?.snapshot?.(()=>({g:saved}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+<script>
+// Installing: Chrome and Edge offer a prompt; Safari needs the Share menu, so show the steps
+{
+const btn=document.getElementById('install'),dlg=document.getElementById('dlg');let ask=null;
+const installed=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;btn.hidden=false});
+addEventListener('appinstalled',()=>{ask=null;btn.hidden=true});
+if(ios&&!installed)btn.hidden=false;
+btn.onclick=async()=>{
+ if(ask){const a=ask;ask=null;btn.hidden=true;a.prompt();return}
+ dlg.innerHTML='<h2>Install on iPhone or iPad</h2><ol><li>Tap the <b>Share</b> button in Safari. It may be inside the <b>…</b> menu.</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>If you see <b>Open as Web App</b>, leave it on, then tap <b>Add</b>.</li></ol><p>The game gets its own icon, opens full screen and works offline.</p><button class="go" data-close>Got it</button>';
+ dlg.onclick=e=>{if(e.target.closest('[data-close]'))dlg.close()};dlg.showModal()};
 }
 </script>
 </body>
