@@ -50,7 +50,7 @@ main{display:grid;gap:16px;padding-bottom:36px}
 .six{grid-template-columns:repeat(6,minmax(0,1fr))}
 @media(max-width:600px){.ttl{flex-basis:100%}.six{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .card{display:block;width:100%;padding:0;border-radius:12px;overflow:hidden;background:var(--paper);color:var(--pink);text-align:center;font-size:14px;font-weight:700;line-height:1.1}
-.card svg{display:block;width:100%;height:80px}
+.card svg,.card img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover}
 .card i{font-style:normal;display:grid;place-items:center;min-height:36px;padding:3px 4px}
 .card[aria-pressed=true]{box-shadow:0 0 0 4px var(--glow)}
 .card.no i{text-decoration:line-through;opacity:.65}
@@ -153,25 +153,26 @@ const PL={
 18:gnd(60)+R(-52,-44,82,44,'#3f8a93')+Q('M-58-42L-11-76L36-42Z','#fbecef')+Q('M-11-76L36-42H12Z',sh)+R(-34,-32,44,32,'#2c1a36')+Q('M-30-14H6Q0 2-12 2Q-24 2-30-14Z','#ff7a66')+L('M36 2V-22M56 4V-20M30-12H62','#c98d86',6),
 19:gnd(58)+Q('M-58-34Q-20-22 48-46Q44-6 18 2H-34Q-52-8-58-34Z','#a5644b')+Q('M6-32L48-46Q44-6 18 2H4Z',sh)+L('M-50-20Q-8-8 40-30','#6f3f3c',3)+L('M-8-24L8-116M-22-84L34-74','#6f3f3c',7)+Q('M8-102Q34-86 32-76L6-80Z','#fbecef')+O(-26,-14,6,'#2c1a36')+O(-4,-11,6,'#2c1a36')};
 const face=(skin,shirt,extra)=>Q('M12 100Q14 74 50 72Q86 74 88 100Z',shirt)+R(42,58,16,20,skin)+Q('M50 72Q70 73 82 84L88 100H58Z',sh)+`<ellipse cx="50" cy="45" rx="19" ry="23" fill="${skin}"/>`+Q('M56 23Q70 30 69 46Q67 64 52 68Q64 48 56 23Z','#2c1a3633')+O(43,45,2.4,'#2c1a36')+O(57,45,2.4,'#2c1a36')+extra;
+const PORTRAIT=['odette','bram','ines','percy','mina','gus'].map(n=>`img/${n}.webp`),FACE=i=>`<image href="${PORTRAIT[i]}" x="4" y="4" width="92" height="92"/><rect x="3" y="3" width="94" height="94" rx="7" fill="none" stroke="#fbecef" stroke-width="5"/>`;
 const PIC={
-0:['#ffb3a3',Q('M31 32Q18 42 23 56Q14 68 23 80Q28 90 40 86H60Q72 90 77 80Q86 68 77 56Q82 42 69 32Z','#3a1f2b')+face('#8f5a44','#fdf6f2',Q('M50 34Q36 36 33 58Q25 48 30 34ZM50 34Q64 36 67 58Q75 48 70 34Z','#3a1f2b')+Q('M29 32Q20 8 40 12Q50-2 62 11Q80 8 71 32Q50 24 29 32Z','#fff')+R(30,28,40,8,'#e9d3da')+L('M37 43Q42 39 47 43M37 43L34 40.500M53 43Q58 39 63 43M63 43L66 40.500','#2c1a36',2)+Q('M42 57Q46 53.500 50 55.500Q54 53.500 58 57Q50 65 42 57Z','#d8344f')+O(38,53,3.500,'#e2574c55')+O(62,53,3.500,'#e2574c55')+O(32,60,3,'#f1c04f')+O(68,60,3,'#f1c04f')+Q('M40 74L50 82L60 74L58 88L50 82L42 88Z','#e2574c'))],
-1:['#8fc7d8',face('#e8ae8b','#24556b',Q('M30 48Q31 80 50 80Q69 80 70 48Q62 56 50 54Q38 56 30 48Z','#d6d0d2')+L('M44 61H56','#8c5a55',2.5)+Q('M29 30Q30 12 50 12Q70 12 71 30Z','#24556b')+R(26,28,48,7,'#142f3d')+O(50,21,4,'#f1c04f'))],
-2:['#9be0ca',Q('M26 40Q24 14 50 14Q76 14 74 40L78 72H22Z','#231726')+face('#d9a07c','#fdf6f2',Q('M31 38Q34 22 50 22Q66 22 69 38Q58 32 50 24Q42 34 31 38Z','#231726')+L('M35 45a8 8 0 1 0 16 0a8 8 0 1 0-16 0M51 45a8 8 0 1 0 14 0a8 8 0 1 0-14 0','#1c7168',2.5)+L('M45 59H55','#2c1a36',2.5))],
-3:['#cdb4f2',face('#f3c9ae','#6a3f93',Q('M30 44Q20 16 48 16Q78 8 72 44Q68 30 54 28Q40 30 30 44Z','#c8643a')+L('M42 56Q46 52 50 55Q54 52 58 56','#c8643a',3)+Q('M36 74Q50 84 64 74L62 84Q50 92 38 84Z','#f1c04f')+Q('M74 62Q92 34 94 14Q74 26 70 60Z','#fff'))],
-4:['#f6d37a',Q('M24 52Q16 18 50 14Q84 18 76 52Q78 66 68 66H32Q22 66 24 52Z','#ece4ea')+face('#f0bfa2','#a43d4f',Q('M31 40Q32 22 52 22Q68 22 69 40Q56 36 46 27Q42 36 31 40Z','#ece4ea')+L('M44 57H56','#b3263c',3.5)+O(38,76,3.5,'#fff')+O(46,80,3.5,'#fff')+O(54,80,3.5,'#fff')+O(62,76,3.5,'#fff')+O(31,52,3,'#1c7168')+O(69,52,3,'#1c7168'))],
-5:['#b9d6a0',face('#6e4433','#b5722f',Q('M32 36Q34 21 50 21Q66 21 68 36Q50 30 32 36Z','#2b1a1c')+L('M42 57Q50 65 58 57','#fff',3)+L('M57 37a9 9 0 1 0 .1 0','#f1c04f',3.5)+L('M66 48Q74 60 68 76','#f1c04f',2)+Q('M38 74L50 80L62 74V86L50 80L38 86Z','#1c7168'))],
+0:['#256e78',FACE(0)],
+1:['#256e78',FACE(1)],
+2:['#256e78',FACE(2)],
+3:['#256e78',FACE(3)],
+4:['#256e78',FACE(4)],
+5:['#256e78',FACE(5)],
 6:['#a9d9e2',L('M22 80L58 40','#6a3f93',12)+L('M58 40L70 27','#ccd3da',8)+O(74,23,8,'#f1c04f')+O(74,23,3,'#2c1a36')+L('M62 68Q80 62 88 44','#fff',4)],
 7:['#f7c8b8',L('M42 54L82 84M70 75L78 65M80 83L88 73','#7b5a35',8)+`<circle cx="30" cy="42" r="17" fill="none" stroke="#7b5a35" stroke-width="9"/>`+L('M20 34Q24 27 32 27','#d9ae6b',3)],
 8:['#c5d8a4',R(20,72,60,10,'#4a2f58')+O(46,50,25,'#8b5e3c')+L('M27 42H65M23 51H69M27 60H65','#e6c190',5)+O(46,50,7,'#4a2f58')+L('M46 50L80 28V16','#4a2f58',7)],
 9:['#d8c2ee',`<g transform="rotate(-7 50 50)">`+R(26,17,54,68,sh)+R(22,13,54,68,'#fffaf0')+Q('M62 13H76V27Z','#d9c1d6')+L('M31 30H53M31 40H66M31 50H62M31 60H50','#4a2f58',3)+O(64,68,8,'#e2574c')+O(64,68,4,'#a43d4f')+'</g>'+Q('M58 60Q74 40 94 34Q84 56 62 64Z','#6a3f93')+L('M54 68L84 42','#2c1a36',2.5)],
 10:['#8ed0cf',L('M34 24Q30 52 36 94M66 24Q62 52 68 94','#8a5a34',5)+L('M29 38H69M28 54H68M30 70H70M32 86H72','#4a2f58',7)+L('M34 26V14Q34 6 25 7Q17 9 20 18M66 26V14Q66 6 75 7Q83 9 80 18','#58707c',6)],
 11:['#f4dd8d',Q('M40 34V18H60V34Q76 42 76 58V84Q76 90 70 90H30Q24 90 24 84V58Q24 42 40 34Z','#6a3f93')+Q('M60 34Q76 42 76 58V84Q76 90 70 90H60Z',sh)+R(37,10,26,11,'#c98d5b')+R(30,54,40,24,'#fbecef')+Q('M54 58A9 9 0 1 0 56 73A11 11 0 0 1 54 58Z','#6a3f93')]};
-const pic=c=>c>11?`<svg viewBox="-90 -145 180 155" aria-hidden="true">${R(-300,-145,600,170,'#4f9297')+R(-300,-3,600,30,'#a06a86')+PL[c]}</svg>`:`<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMax meet" style="background:${PIC[c][0]}" aria-hidden="true">${PIC[c][1]}</svg>`;
+const pic=c=>c<6?`<img src="${PORTRAIT[c]}" alt="">`:c>11?`<svg viewBox="-90 -145 180 155" preserveAspectRatio="xMidYMax meet" style="background:#4f9297" aria-hidden="true">${R(-300,-145,600,170,'#4f9297')+R(-300,-3,600,30,'#a06a86')+PL[c]}</svg>`:`<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMax meet" style="background:${PIC[c][0]}" aria-hidden="true">${PIC[c][1]}</svg>`;
 const card=(c,a='')=>a?`<button class="card" ${a}>${pic(c)}<i>${C[c][0]}</i></button>`:`<div class="card">${pic(c)}<i>${C[c][0]}</i></div>`;
 /* ---------- the story ---------- */
 const WICK=face('#eab494','#e9b83c',Q('M30 50Q31 78 50 79Q69 78 70 50Q62 58 50 57Q38 58 30 50Z','#fff')+L('M44 62H56','#8c5a55',2.5)+Q('M20 38Q32 32 34 18Q50 6 66 18Q68 32 80 38Q50 30 20 38Z','#e9b83c')+Q('M56 13Q65 15 66 18Q68 32 80 38Q68 34 57 33Z',sh));
 const scene=(inner,sky='#123f4a')=>`<svg viewBox="0 0 360 170" style="display:block;width:100%;border-radius:14px;margin-bottom:14px" aria-hidden="true">${R(0,0,360,170,sky)+[[24,30],[88,16],[150,44],[215,20],[282,38],[336,18]].map(([x,y])=>O(x,y,2,'#d8efe6')).join('')+Q('M0 128Q90 104 180 126T360 118V170H0Z','#5f3d66')+inner}</svg>`;
-const bust=(a,x,w=130)=>`<svg x="${x}" y="${170-w}" width="${w}" height="${w}" viewBox="0 0 100 100">${a}</svg>`,at=(p,x,y,k=1)=>`<g transform="translate(${x} ${y}) scale(${k})">${PL[p]}</g>`;
+const bust=(a,x,w=130)=>`<svg x="${x}" y="${a.startsWith('<image')?(170-w)/2:170-w}" width="${w}" height="${w}" viewBox="0 0 100 100">${a}</svg>`,at=(p,x,y,k=1)=>`<g transform="translate(${x} ${y}) scale(${k})">${PL[p]}</g>`;
 const dark=R(-10,-117,20,18,'#2c1a36');
 const towerDark=(x,y,k)=>at(12,x,y,k)+`<g transform="translate(${x} ${y}) scale(${k})">${dark}</g>`;
 function story(){const[s,t,l]=S.sol,N=nm(s),F=N.split(' ')[0],w=[0,2,4].includes(s),he=w?'she':'he',He=w?'She':'He',his=w?'her':'his',him=w?'her':'him',D0=S.over>0?who(S.over):'You',rd=`${S.round} round${S.round>1?'s':''}`;
