@@ -35,7 +35,7 @@ main{display:grid;gap:16px;padding-bottom:36px}
 .col{display:grid;gap:16px}
 .map{position:relative;width:100%;max-width:700px;margin:auto;aspect-ratio:800/690}
 .map>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.place{position:absolute;transform:translate(-50%,-78%);width:21%;height:21%;min-height:0;padding:0;background:none;border-radius:16px}
+.place{position:absolute;transform:translate(-50%,-78%);width:16.5%;height:21%;min-height:0;padding:0;background:none;border-radius:16px}
 .place:disabled{opacity:1}
 .place span{position:absolute;left:50%;top:81%;transform:translateX(-50%);white-space:nowrap;font-size:clamp(13px,2.3vw,16px);line-height:1;padding:4px 8px;border-radius:9px;background:var(--plum);color:var(--ink)}
 .place.on span{background:var(--glow);color:var(--pink)}
@@ -142,39 +142,12 @@ const LV=['Relaxed','Sharp','Ruthless'];
 
 /* ---------- drawings ---------- */
 const R=(x,y,w,h,f,o='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${o}/>`,Q=(d,f,o='')=>`<path d="${d}" fill="${f}" ${o}/>`,O=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`,L=(d,c,w=4)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
-const lit='#ffe98a',sh='#2c1a3655',gnd=w=>`<ellipse cx="6" cy="1" rx="${w}" ry="9" fill="#2c1a3666"/>`;
-const PL={
-12:gnd(38)+Q('M-22 0L-14-92H14L22 0Z','#fbecef')+Q('M-19-32L-17-56H17L19-32Z','#e2574c')+Q('M4 0V-92H14L22 0Z',sh)+R(-20,-98,40,7,'#4a2f58')+R(-12,-118,24,20,'#33505c')+Q('M-16-118Q0-140 16-118Z','#e2574c')+R(-5,-16,10,16,'#4a2f58'),
-13:gnd(56)+R(-50,-42,100,42,'#7fc9ae')+Q('M-50-42Q0-96 50-42Z','#a9e4cb')+Q('M6-68Q34-64 50-42V0H6Z',sh)+L('M-25 0V-59M0 0V-69M25 0V-59M-50-42H50M-50-21H50','#fbecef',3)+Q('M-42 0Q-40-30-30-34Q-20-20-22 0ZM22 0Q26-34 36-32Q44-20 42 0Z','#25705f')+R(-9,-26,18,26,'#4a2f58'),
-14:gnd(36)+R(-22,-88,44,88,'#c98d86')+R(4,-88,18,88,sh)+Q('M-28-88L0-128L28-88Z','#4a2f58')+Q('M-13-50V-68Q0-84 13-68V-50Z','#2c1a36')+Q('M-9-54Q-6-72 0-72Q6-72 9-54Z','#f1c04f')+O(0,-52,3,'#f1c04f')+Q('M-8 0V-18Q0-27 8-18V0Z',lit),
-15:gnd(56)+R(-48,-46,96,46,'#f0b7a4')+R(14,-46,34,46,sh)+Q('M-56-44L-34-80H34L56-44Z','#a43d4f')+R(20,-98,15,30,'#7a4a58')+L('M28-104Q18-114 30-122Q40-130 30-138','#d9c1d6',5)+R(-37,-33,22,18,lit)+L('M-26-33V-15M-37-24H-15','#7a4a58',2.5)+R(-3,-32,17,32,'#4a2f58')+R(24,-33,16,18,lit),
-16:gnd(50)+L('M-32 0V-20M32 0V-20M0 0V-20','#4a2f58',7)+R(-46,-62,92,44,'#5a9db0')+R(12,-62,34,44,sh)+R(-50,-68,100,8,'#fbecef')+O(-20,-41,13,'#fbecef')+O(-20,-41,9,lit)+L('M30-68V-104M18-98H42','#fbecef',4)+Q('M42-106L58-98L42-90Z','#ff7a66')+R(12,-50,20,14,lit),
-17:gnd(54)+Q('M-54 0Q-50-66 0-68Q50-66 54 0Z','#8c7291')+Q('M8-68Q50-62 54 0H20Z',sh)+Q('M-22 0V-28Q0-56 22-28V0Z','#2c1a36')+Q('M-15 0V-24Q0-44 15-24V0Z','#d69155')+L('M0-34V0M-15-17H15','#4a2f58',3)+Q('M-60 0Q-46-26-32 0ZM34 0Q46-20 58 0Z','#fdf6f2'),
-18:gnd(60)+R(-52,-44,82,44,'#3f8a93')+Q('M-58-42L-11-76L36-42Z','#fbecef')+Q('M-11-76L36-42H12Z',sh)+R(-34,-32,44,32,'#2c1a36')+Q('M-30-14H6Q0 2-12 2Q-24 2-30-14Z','#ff7a66')+L('M36 2V-22M56 4V-20M30-12H62','#c98d86',6),
-19:gnd(58)+Q('M-58-34Q-20-22 48-46Q44-6 18 2H-34Q-52-8-58-34Z','#a5644b')+Q('M6-32L48-46Q44-6 18 2H4Z',sh)+L('M-50-20Q-8-8 40-30','#6f3f3c',3)+L('M-8-24L8-116M-22-84L34-74','#6f3f3c',7)+Q('M8-102Q34-86 32-76L6-80Z','#fbecef')+O(-26,-14,6,'#2c1a36')+O(-4,-11,6,'#2c1a36')};
-const face=(skin,shirt,extra)=>Q('M12 100Q14 74 50 72Q86 74 88 100Z',shirt)+R(42,58,16,20,skin)+Q('M50 72Q70 73 82 84L88 100H58Z',sh)+`<ellipse cx="50" cy="45" rx="19" ry="23" fill="${skin}"/>`+Q('M56 23Q70 30 69 46Q67 64 52 68Q64 48 56 23Z','#2c1a3633')+O(43,45,2.4,'#2c1a36')+O(57,45,2.4,'#2c1a36')+extra;
-const PORTRAIT=['odette','bram','ines','percy','mina','gus','cutter','key','winch','note','ladder','tonic'].map(n=>`img/${n}.webp`),FACE=i=>`<image href="${PORTRAIT[i]}" x="4" y="4" width="92" height="92"/><rect x="3" y="3" width="94" height="94" rx="7" fill="none" stroke="#fbecef" stroke-width="5"/>`;
-const PIC={
-0:['#256e78',FACE(0)],
-1:['#256e78',FACE(1)],
-2:['#256e78',FACE(2)],
-3:['#256e78',FACE(3)],
-4:['#256e78',FACE(4)],
-5:['#256e78',FACE(5)],
-6:['#256e78',FACE(6)],
-7:['#256e78',FACE(7)],
-8:['#256e78',FACE(8)],
-9:['#256e78',FACE(9)],
-10:['#256e78',FACE(10)],
-11:['#256e78',FACE(11)]};
-const pic=c=>c<12?`<img src="${PORTRAIT[c]}" alt="">`:c>11?`<svg viewBox="-90 -145 180 155" preserveAspectRatio="xMidYMax meet" style="background:#4f9297" aria-hidden="true">${R(-300,-145,600,170,'#4f9297')+R(-300,-3,600,30,'#a06a86')+PL[c]}</svg>`:`<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMax meet" style="background:${PIC[c][0]}" aria-hidden="true">${PIC[c][1]}</svg>`;
+const PORTRAIT=['odette','bram','ines','percy','mina','gus','cutter','key','winch','note','ladder','tonic','lighthouse','greenhouse','belltower','kitchen','tidelab','saltcellar','boathouse','shipwreck','wick'].map(n=>`img/${n}.webp`),FACE=i=>`<image href="${PORTRAIT[i]}" x="4" y="4" width="92" height="92"/><rect x="3" y="3" width="94" height="94" rx="7" fill="none" stroke="#fbecef" stroke-width="5"/>`;
+const pic=c=>`<img src="${PORTRAIT[c]}" alt="">`;
 const card=(c,a='')=>a?`<button class="card" ${a}>${pic(c)}<i>${C[c][0]}</i></button>`:`<div class="card">${pic(c)}<i>${C[c][0]}</i></div>`;
 /* ---------- the story ---------- */
-const WICK=face('#eab494','#e9b83c',Q('M30 50Q31 78 50 79Q69 78 70 50Q62 58 50 57Q38 58 30 50Z','#fff')+L('M44 62H56','#8c5a55',2.5)+Q('M20 38Q32 32 34 18Q50 6 66 18Q68 32 80 38Q50 30 20 38Z','#e9b83c')+Q('M56 13Q65 15 66 18Q68 32 80 38Q68 34 57 33Z',sh));
 const scene=(inner,sky='#123f4a')=>`<svg viewBox="0 0 360 170" style="display:block;width:100%;border-radius:14px;margin-bottom:14px" aria-hidden="true">${R(0,0,360,170,sky)+[[24,30],[88,16],[150,44],[215,20],[282,38],[336,18]].map(([x,y])=>O(x,y,2,'#d8efe6')).join('')+Q('M0 128Q90 104 180 126T360 118V170H0Z','#5f3d66')+inner}</svg>`;
-const bust=(a,x,w=130)=>`<svg x="${x}" y="${a.startsWith('<image')?(170-w)/2:170-w}" width="${w}" height="${w}" viewBox="0 0 100 100">${a}</svg>`,at=(p,x,y,k=1)=>`<g transform="translate(${x} ${y}) scale(${k})">${PL[p]}</g>`;
-const dark=R(-10,-117,20,18,'#2c1a36');
-const towerDark=(x,y,k)=>at(12,x,y,k)+`<g transform="translate(${x} ${y}) scale(${k})">${dark}</g>`;
+const bust=(c,x,w=130)=>`<svg x="${x}" y="${(170-w)/2}" width="${w}" height="${w}" viewBox="0 0 100 100">${FACE(c)}</svg>`;
 function story(){const[s,t,l]=S.sol,N=nm(s),F=N.split(' ')[0],w=[0,2,4].includes(s),he=w?'she':'he',He=w?'She':'He',his=w?'her':'his',him=w?'her':'him',D0=S.over>0?who(S.over):'You',rd=`${S.round} round${S.round>1?'s':''}`;
  const why=[`${N} had cooked at Gull Rock for eleven summers, watching the ships sail safely past without stopping. One dark night, ${he} thought, would bring every captain ashore and fill the dining room at last.`,
  `${N} once earned a good living guiding ships through the rocks. Then the great lamp made it easy, and nobody needed a pilot. With the light gone, every captain would need ${him} again.`,
@@ -197,8 +170,8 @@ function story(){const[s,t,l]=S.sol,N=nm(s),F=N.split(' ')[0],w=[0,2,4].includes
  `${F} ran for the boathouse and tucked the lamp beneath an upturned rowboat. ${He} forgot one thing: every other boat was wet from the storm, and the cover on that one had been moved.`,
  `${F} raced the tide to the old shipwreck and shut the lamp in the captain's locker. ${He} thought the rising water would guard it until morning, but ${his} lantern was seen bobbing across the sand.`][l-12];
  const end=S.over<0?`You were close, but your accusation didn't hold up, and that was all the time ${F} needed. ${He} was on the morning ferry before anyone thought to check the ${nm(l).toLowerCase()}. Tobias Wick found his lamp there a week later, and he has slept beside it ever since.`:`After ${rd} of questions, ${S.over?`${D0} gathered`:'you gathered'} everyone in the lighthouse and laid out the whole story. ${F} went pale, then confessed. Tobias Wick carried the lamp up the stairs himself, and before dawn the light was sweeping over Gull Rock again.`;
- const tool=bust(PIC[t][1],196);
- return[['Why it was done',why,scene(towerDark(272,146,.95)+bust(PIC[s][1],34))],['How the lamp was stolen',how,scene(tool+bust(PIC[s][1],34))],['Where it was hidden',hid,scene(O(250,100,64,'#fff0a333')+O(250,100,44,'#fff0a344')+at(l,250,150,.9)+bust(PIC[s][1],20,110))],S.over<0?['How the thief got away',end,scene(towerDark(280,146,.95)+bust(WICK,34),'#7a4a68')]:['How the light came back',end,scene(Q('M272 34L-20-20V110Z','#fff0a366')+Q('M272 34L400 0V80Z','#fff0a366')+at(12,272,146,.95)+O(272,42,11,'#fffbe0')+bust(WICK,34))]]}
+ const tool=bust(t,196);
+ return[['Why it was done',why,scene(bust(12,196)+bust(s,34))],['How the lamp was stolen',how,scene(tool+bust(s,34))],['Where it was hidden',hid,scene(O(261,85,92,'#fff0a333')+O(261,85,80,'#fff0a355')+bust(l,196)+bust(s,34))],S.over<0?['How the thief got away',end,scene(bust(12,196)+bust(20,34),'#7a4a68')]:['How the light came back',end,scene(Q('M260 50L-20-10V120Z','#fff0a366')+Q('M260 50L400 10V95Z','#fff0a366')+bust(12,196)+O(260,50,12,'#fff0a388')+O(260,50,7,'#fffbe0')+bust(20,34))]]}
 function storyPage(){const i=S.page,[h,t,a]=story()[i];return`${i?'':`<p style="font-weight:800;color:var(--glow)">${S.over===0?'You solved the case!':S.over>0?`${who(S.over)} solved the case first.`:'The case got away from you.'} Here's what really happened.</p>`}<h2>${h}</h2>${a}<p style="font-size:18px">${t}</p><div class="row"><button class="go" id="sn">${i<3?'Continue':'Close the case'}</button>${i?'<button id="sb">Back</button>':'<button id="sk">Skip the story</button>'}<span class="soft">Part ${i+1} of 4</span></div>`}
 const pawn=i=>`<svg viewBox="0 0 26 34"><path d="M13 34C6 24 1 20 1 12A12 12 0 0 1 25 12C25 20 20 24 13 34Z" fill="${D[i][1]}" stroke="#2c1a36" stroke-width="2.5"/></svg><b>${D[i][0][0]}</b>`;
 
@@ -211,8 +184,8 @@ function drawMap(){
  ${Q('M90 300Q150 250 230 290Q290 330 230 370Q140 390 90 300ZM470 90Q560 70 600 120Q560 160 490 140ZM440 470Q520 440 590 490Q560 540 470 520Z','#b87f93')}
  ${E.map((e,k)=>S.flood.includes(k)&&S.over==null?L(road(e,k),'#1c6a72',20)+`<path d="${road(e,k)}" fill="none" stroke="#a9e4e0" stroke-width="5" stroke-dasharray="14 14" stroke-linecap="round"/>`:L(road(e,k),'#6e4470',19)+L(road(e,k),'#f0cfc4',12)).join('')}
  ${[[270,130],[300,250],[540,300],[250,470],[480,440],[70,320],[740,330],[410,640],[150,560],[640,560]].map(([x,y],i)=>`<g transform="translate(${x} ${y}) scale(${i%2?.8:1})">${Q('M-4 0H4V-14H-4Z','#4a2f58')+Q('M-19-10Q0-26-3-54Q20-28 19-10Z','#2d6f68')+Q('M3-10Q8-30-3-54Q20-28 19-10Z','#1f524f')}</g>`).join('')}
- <g id="beam">${Q('M400 24L-60-70V130Z','url(#bm)','transform="rotate(180 170 24)" style="display:none"')}<path d="M400 24L860-60V120Z" fill="url(#bm)"/><g transform="translate(800 0) scale(-1 1)"><path d="M400 24L860-60V120Z" fill="url(#bm)"/></g></g>
- ${CAT.p.map(p=>`<g transform="translate(${XY[p]})">${PL[p]}</g>`).join('')}${S.over!=null&&S.over>=0?O(400,40,13,'#fffbe0'):''}</svg>`
+ <g id="beam" transform="translate(0 44)">${Q('M400 24L-60-70V130Z','url(#bm)','transform="rotate(180 170 24)" style="display:none"')}<path d="M400 24L860-60V120Z" fill="url(#bm)"/><g transform="translate(800 0) scale(-1 1)"><path d="M400 24L860-60V120Z" fill="url(#bm)"/></g></g>
+ ${CAT.p.map(p=>`<svg x="${XY[p][0]-59}" y="${XY[p][1]-110}" width="118" height="118" viewBox="0 0 100 100">${FACE(p)}</svg>`).join('')}${S.over!=null&&S.over>=0?O(399,68,17,'#fff0a388')+O(399,68,9,'#fffbe0'):''}</svg>`
  +CAT.p.map(p=>{const on=S.turn===0&&S.phase==='move'&&S.over==null&&started&&reach(S,0).includes(p);return`<button id="pl${p}" class="place ${on?'on':''}" ${on?'':'disabled'} data-go="${p}" style="left:${XY[p][0]/8}%;top:${XY[p][1]/6.9}%"><span>${C[p][0]}</span></button>`}).join('')
  +(started?S.pos:[]).map((p,i)=>{const[x,y]=spot(p,i);return`<div class="pawn" id="pw${i}" style="left:${x}%;top:${y}%">${pawn(i)}</div>`}).join('');
  $('map').classList.toggle('won',S.over!=null&&S.over>=0)}
@@ -230,7 +203,7 @@ function mark(c,j,v){S.notes[c][j]=v;if(v===2)S.notes[c].forEach((_,k)=>{if(k!==
 function autoNote(e){if(!S.auto)return;for(const j of e.pass)for(const c of[e.s,e.t,e.p])if(S.notes[c][j]!==2)mark(c,j,1);if(e.by===0&&e.show!=null)mark(e.card,e.show,2)}
 
 function panel(){const p=$('panel');let h='';const acc='<button class="hot" id="accuse">Name the thief</button>';
- if(!started)h=`<h2>The lamp is gone</h2>${scene(towerDark(272,146,.95)+bust(WICK,34))}<p>Tobias Wick has kept the Gull Rock lighthouse for forty years and never missed a night. Tonight, at midnight and high tide, his great lamp vanished and the island went dark.</p><p>Six guests were ashore, and Wick is sure one of them did it. Work out <b>who</b> took it, <b>what</b> they used to get the lamp out and <b>where</b> it's hidden before the other detectives do.</p>${setup()}<div class="row"><button class="go" id="begin">Start investigating</button></div>`;
+ if(!started)h=`<h2>The lamp is gone</h2>${scene(bust(12,196)+bust(20,34))}<p>Tobias Wick has kept the Gull Rock lighthouse for forty years and never missed a night. Tonight, at midnight and high tide, his great lamp vanished and the island went dark.</p><p>Six guests were ashore, and Wick is sure one of them did it. Work out <b>who</b> took it, <b>what</b> they used to get the lamp out and <b>where</b> it's hidden before the other detectives do.</p>${setup()}<div class="row"><button class="go" id="begin">Start investigating</button></div>`;
  else if(S.over!=null&&(S.page??4)<4)h=storyPage();
  else if(S.over!=null){const[s,t,l]=S.sol;h=`<h2>${S.over===0?'Case closed. You lit the lamp!':S.over===-1?'Wrong accusation':`${who(S.over)} solved it first`}</h2><p>${nm(s)} took the lamp with the ${nm(t).toLowerCase()} and hid it in the ${nm(l).toLowerCase()}. ${S.over===0?`Solved in ${S.round} round${S.round>1?'s':''}. Cases won: ${wins}.`:S.over===-1?'The real thief slipped away on the morning ferry.':'Better luck with the next case.'}</p><div class="cards" style="max-width:360px;margin-bottom:14px">${S.sol.map(c=>card(c)).join('')}</div><button class="go" id="again">New game</button> <button id="tell">${S.over<0?'Read what really happened':'Read the story again'}</button>`}
  else if(live)h=live;

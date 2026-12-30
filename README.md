@@ -25,7 +25,7 @@ Once it is hosted on GitHub Pages, the game can be installed and played offline.
 
 ## Technical notes
 
-The game is in `index.html`: plain HTML, CSS and JavaScript, with the map and other art drawn as inline SVG. The suspect and tool pictures are in `img`. `manifest.webmanifest`, `sw.js` and the icons make it installable and available offline. Fonts load from Google Fonts and fall back to system fonts offline. The case in progress and your win count are saved in the browser's local storage.
+The game is in `index.html`: plain HTML, CSS and JavaScript, with the island map drawn as inline SVG. The character, tool and place pictures are in `img`. `manifest.webmanifest`, `sw.js` and the icons make it installable and available offline. Fonts load from Google Fonts and fall back to system fonts offline. The case in progress and your win count are saved in the browser's local storage.
 
 ## Copyright
 
