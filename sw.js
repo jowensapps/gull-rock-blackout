@@ -1,6 +1,6 @@
 // Offline support. The page itself is fetched fresh when online, so updates arrive on the next open.
-const PREFIX='gull-rock-',CACHE=PREFIX+'881ce2f3';
-const FILES=['./','img/bram.webp','img/gus.webp','img/ines.webp','img/mina.webp','img/odette.webp','img/percy.webp','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
+const PREFIX='gull-rock-',CACHE=PREFIX+'79ea0514';
+const FILES=['./','img/bram.webp','img/cutter.webp','img/gus.webp','img/ines.webp','img/key.webp','img/ladder.webp','img/mina.webp','img/note.webp','img/odette.webp','img/percy.webp','img/tonic.webp','img/winch.webp','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith(PREFIX)&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
