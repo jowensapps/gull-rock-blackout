@@ -35,11 +35,11 @@ main{display:grid;gap:16px;padding-bottom:36px}
 .col{display:grid;gap:16px}
 .map{position:relative;width:100%;max-width:700px;margin:auto;aspect-ratio:800/690}
 .map>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.place{position:absolute;transform:translate(-50%,-78%);width:16.5%;height:21%;min-height:0;padding:0;background:none;border-radius:16px}
+.place{position:absolute;transform:translate(-50%,-50%);width:14.75%;height:17.1%;min-height:0;padding:0;background:none;border-radius:16px}
 .place:disabled{opacity:1}
-.place span{position:absolute;left:50%;top:81%;transform:translateX(-50%);white-space:nowrap;font-size:clamp(13px,2.3vw,16px);line-height:1;padding:4px 8px;border-radius:9px;background:var(--plum);color:var(--ink)}
+.place span{position:absolute;left:50%;top:96%;transform:translateX(-50%);white-space:nowrap;font-size:clamp(13px,2.3vw,16px);line-height:1;padding:4px 8px;border-radius:9px;background:var(--plum);color:var(--ink)}
 .place.on span{background:var(--glow);color:var(--pink)}
-.place.on::before{content:"";position:absolute;inset:-3%;border:3px solid var(--glow);border-radius:18px;animation:p 1.5s infinite alternate}
+.pulse{animation:p 1.5s infinite alternate}
 @keyframes p{to{opacity:.35}}
 .pawn{position:absolute;width:26px;height:34px;transform:translate(-50%,-100%);transition:left .7s,top .7s;pointer-events:none}
 .pawn b{position:absolute;inset:0;text-align:center;font-size:13px;line-height:39px;color:var(--pink)}
@@ -176,17 +176,20 @@ function storyPage(){const i=S.page,[h,t,a]=story()[i];return`${i?'':`<p style="
 const pawn=i=>`<svg viewBox="0 0 26 34"><path d="M13 34C6 24 1 20 1 12A12 12 0 0 1 25 12C25 20 20 24 13 34Z" fill="${D[i][1]}" stroke="#2c1a36" stroke-width="2.5"/></svg><b>${D[i][0][0]}</b>`;
 
 function drawMap(){
+ const go=started&&S.turn===0&&S.phase==='move'&&S.over==null,far=go?dist(S.pos[0],S.flood):{};
+ // A path glows when it is part of a shortest walk of one or two steps from where you stand
+ const walk=([a,b],k)=>go&&!S.flood.includes(k)&&Math.abs(far[a]-far[b])===1&&Math.min(far[a],far[b])<2;
  const land='M400 30C520 10 640 70 730 150C800 220 760 320 785 430C800 540 700 660 560 672C430 690 280 690 180 650C70 610 20 520 28 410C30 310 20 230 80 150C160 60 290 50 400 30Z';
  const road=([a,b],k)=>{const[x,y]=XY[a],[u,v]=XY[b],m=k%2?18:-18;return`M${x} ${y}Q${(x+u)/2+m} ${(y+v)/2+m} ${u} ${v}`};
  $('map').innerHTML=`<svg viewBox="0 0 800 690" aria-hidden="true"><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#a9708a"/><stop offset="1" stop-color="#7d4f7c"/></linearGradient><linearGradient id="bm"><stop stop-color="#fff0a3" stop-opacity=".95"/><stop offset="1" stop-color="#fff0a3" stop-opacity="0"/></linearGradient></defs>
  ${[60,170,300,420,540,640].map((y,i)=>L(`M${i%2?-30:690} ${y}q20-14 40 0t40 0t40 0`,'#2c7378',5)).join('')}
  <path d="${land}" fill="#d8efe6" opacity=".35" transform="translate(-16 -10) scale(1.04)"/><path d="${land}" fill="#432a50" transform="translate(0 17)"/><path d="${land}" fill="url(#g)"/>
  ${Q('M90 300Q150 250 230 290Q290 330 230 370Q140 390 90 300ZM470 90Q560 70 600 120Q560 160 490 140ZM440 470Q520 440 590 490Q560 540 470 520Z','#b87f93')}
- ${E.map((e,k)=>S.flood.includes(k)&&S.over==null?L(road(e,k),'#1c6a72',20)+`<path d="${road(e,k)}" fill="none" stroke="#a9e4e0" stroke-width="5" stroke-dasharray="14 14" stroke-linecap="round"/>`:L(road(e,k),'#6e4470',19)+L(road(e,k),'#f0cfc4',12)).join('')}
+ ${E.map((e,k)=>S.flood.includes(k)&&S.over==null?L(road(e,k),'#1c6a72',20)+`<path d="${road(e,k)}" fill="none" stroke="#a9e4e0" stroke-width="5" stroke-dasharray="14 14" stroke-linecap="round"/>`:walk(e,k)?`<g class="pulse">${L(road(e,k),'#fff0a366',34)}</g>`+L(road(e,k),'#6e4470',19)+L(road(e,k),'#fff0a3',12):L(road(e,k),'#6e4470',19)+L(road(e,k),'#cfa3ae',10)).join('')}
  ${[[270,130],[300,250],[540,300],[250,470],[480,440],[70,320],[740,330],[410,640],[150,560],[640,560]].map(([x,y],i)=>`<g transform="translate(${x} ${y}) scale(${i%2?.8:1})">${Q('M-4 0H4V-14H-4Z','#4a2f58')+Q('M-19-10Q0-26-3-54Q20-28 19-10Z','#2d6f68')+Q('M3-10Q8-30-3-54Q20-28 19-10Z','#1f524f')}</g>`).join('')}
  <g id="beam" transform="translate(0 44)">${Q('M400 24L-60-70V130Z','url(#bm)','transform="rotate(180 170 24)" style="display:none"')}<path d="M400 24L860-60V120Z" fill="url(#bm)"/><g transform="translate(800 0) scale(-1 1)"><path d="M400 24L860-60V120Z" fill="url(#bm)"/></g></g>
- ${CAT.p.map(p=>`<svg x="${XY[p][0]-59}" y="${XY[p][1]-110}" width="118" height="118" viewBox="0 0 100 100">${FACE(p)}</svg>`).join('')}${S.over!=null&&S.over>=0?O(399,68,17,'#fff0a388')+O(399,68,9,'#fffbe0'):''}</svg>`
- +CAT.p.map(p=>{const on=S.turn===0&&S.phase==='move'&&S.over==null&&started&&reach(S,0).includes(p);return`<button id="pl${p}" class="place ${on?'on':''}" ${on?'':'disabled'} data-go="${p}" style="left:${XY[p][0]/8}%;top:${XY[p][1]/6.9}%"><span>${C[p][0]}</span></button>`}).join('')
+ ${CAT.p.map(p=>`${go&&reach(S,0).includes(p)?`<g class="pulse"><rect x="${XY[p][0]-66}" y="${XY[p][1]-117}" width="132" height="132" rx="16" fill="#fff0a3"/></g>`:''}<svg x="${XY[p][0]-59}" y="${XY[p][1]-110}" width="118" height="118" viewBox="0 0 100 100">${FACE(p)}</svg>`).join('')}${S.over!=null&&S.over>=0?O(399,68,17,'#fff0a388')+O(399,68,9,'#fffbe0'):''}</svg>`
+ +CAT.p.map(p=>{const on=S.turn===0&&S.phase==='move'&&S.over==null&&started&&reach(S,0).includes(p);return`<button id="pl${p}" class="place ${on?'on':''}" ${on?'':'disabled'} data-go="${p}" style="left:${XY[p][0]/8}%;top:${(XY[p][1]-51)/6.9}%"><span>${C[p][0]}</span></button>`}).join('')
  +(started?S.pos:[]).map((p,i)=>{const[x,y]=spot(p,i);return`<div class="pawn" id="pw${i}" style="left:${x}%;top:${y}%">${pawn(i)}</div>`}).join('');
  $('map').classList.toggle('won',S.over!=null&&S.over>=0)}
 const spot=(p,i)=>{const o=S.pos.map((q,j)=>q===p?j:-1).filter(j=>j>=0),k=o.indexOf(i);return[(XY[p][0]+62)/8+k*2.7-(XY[p][0]>600?17:0),(XY[p][1]-12)/6.9-(k%2)*2]};
@@ -207,7 +210,7 @@ function panel(){const p=$('panel');let h='';const acc='<button class="hot" id="
  else if(S.over!=null&&(S.page??4)<4)h=storyPage();
  else if(S.over!=null){const[s,t,l]=S.sol;h=`<h2>${S.over===0?'Case closed. You lit the lamp!':S.over===-1?'Wrong accusation':`${who(S.over)} solved it first`}</h2><p>${nm(s)} took the lamp with the ${nm(t).toLowerCase()} and hid it in the ${nm(l).toLowerCase()}. ${S.over===0?`Solved in ${S.round} round${S.round>1?'s':''}. Cases won: ${wins}.`:S.over===-1?'The real thief slipped away on the morning ferry.':'Better luck with the next case.'}</p><div class="cards" style="max-width:360px;margin-bottom:14px">${S.sol.map(c=>card(c)).join('')}</div><button class="go" id="again">New game</button> <button id="tell">${S.over<0?'Read what really happened':'Read the story again'}</button>`}
  else if(live)h=live;
- else if(S.phase==='move'){const r=S.ev.slice(-(S.n-1)).filter(e=>e.by);h=`<h2>Your turn: pick a glowing place</h2><p class="soft">Round ${S.round}. You can walk up to two paths. Dashed paths are under water.</p>${r.length&&S.round>1?`<ul class="list">${r.map(line).join('')}</ul>`:''}<div class="row">${acc}</div>`}
+ else if(S.phase==='move'){const r=S.ev.slice(-(S.n-1)).filter(e=>e.by);h=`<h2>Your turn: pick a glowing place</h2><p class="soft">Round ${S.round}. Follow the glowing paths, up to two at a time. Dashed paths are under water.</p>${r.length&&S.round>1?`<ul class="list">${r.map(line).join('')}</ul>`:''}<div class="row">${acc}</div>`}
  else if(S.phase==='ask'){const g=(k,i)=>`<div class="cards six">${CAT[k].map(c=>card(c,`id="a${c}" data-pick="${i},${c}" aria-pressed="${S.pick[i]===c}"`).replace('class="card"',`class="card ${S.notes[c].includes(2)?'no':''}"`)).join('')}</div>`;
   h=`<h2>Question the table: ${nm(S.pos[0]).toLowerCase()}</h2><h3 class="q" style="margin-top:4px">Who took it?</h3>${g('s',0)}<h3 class="q">What did they use?</h3>${g('t',1)}<div class="row" style="margin-top:14px"><button class="go" id="ask" ${S.pick.includes(null)?'disabled':''}>Ask</button>${acc}</div>`}
  else{const e=S.ev.at(-1);h=`<h2>${e.show==null?'Nobody can disprove it':`${who(e.show)} shows you a card`}</h2><p>You asked about ${nm(e.s)}, ${nm(e.t).toLowerCase()}, ${nm(e.p).toLowerCase()}.${e.pass.length?` ${e.pass.map(who).join(', ')} had none of them.`:''}</p>${e.show!=null?`<div style="width:120px;margin-bottom:14px">${card(e.card)}</div>`:''}<div class="row"><button class="go" id="end">End turn</button>${acc}</div>`}
